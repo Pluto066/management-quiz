@@ -1,196 +1,374 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>اختبر نفسك في الإدارة</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<title>Management self-test</title>
+<meta name="description" content="Practice questions for management chapters 7 to 11, taken from the lecture slides.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6b60">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6b60'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='16' cy='8' r='3'/%3E%3Ccircle cx='11' cy='16' r='3'/%3E%3Ccircle cx='21' cy='16' r='3'/%3E%3Ccircle cx='6' cy='24' r='3'/%3E%3Ccircle cx='16' cy='24' r='3'/%3E%3Ccircle cx='26' cy='24' r='3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10192b);--ink:light-dark(#17284a,#eef2f8);--mut:light-dark(#54607a,#a9b5ca);--line:light-dark(#d5dce6,#33415c);--card:light-dark(#fff,#18243c);--ok:light-dark(#0b6b60,#6fd6c6);--okb:light-dark(#dff2ee,#123b3b);--no:light-dark(#a5342d,#ff9d94);--nob:light-dark(#fbe6e3,#46222a);--c:#0e7c70}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'IBM Plex Sans Arabic',Tahoma,sans-serif;overflow-x:clip}
-h1,h2{font-family:Cairo,Tahoma,sans-serif;font-weight:800;margin:0;line-height:1.3}
-button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
-:focus-visible{outline:3px solid #c98a1b;outline-offset:2px}
-.w{max-width:760px;margin:auto;padding-inline:18px}
-.en{direction:ltr;text-align:left;unicode-bidi:isolate}
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:PlexArabic;src:url(fonts/plex-arabic-500.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+
+/* Registered so the whole ground can glide from one chapter colour to the next */
+@property --field{syntax:'<color>';inherits:true;initial-value:#0b6b60}
+
+:root{
+  color-scheme:light dark;
+  --field:#0b6b60;
+  --paper:light-dark(#ffffff,#141a24);
+  --ink:light-dark(#141b2d,#eef1f7);
+  --soft:light-dark(#5a6377,#a4aec2);
+  --rule:light-dark(#d9dee8,#323c50);
+  --good:light-dark(#0a7a55,#5fd3a5);
+  --good-bg:light-dark(#dcf3e9,#12382d);
+  --bad:light-dark(#b3322b,#ff978c);
+  --bad-bg:light-dark(#fce4e1,#43201f);
+  --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+  --out:cubic-bezier(.2,.8,.2,1);
+  transition:--field .6s var(--out);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--field);color:#fff;font:500 17px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+h1,h2,p{margin:0}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+h1:focus,h2:focus{outline:none}
+
+/* ---- frame: a coloured stage and a panel ---- */
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);transition:grid-template-rows .5s}
+#stage{height:46dvh;position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:calc(env(safe-area-inset-top) + 58px) 20px 6px;transition:height .6s var(--out),padding .6s var(--out);touch-action:pan-y}
+[data-view=quiz] #stage{height:clamp(150px,25dvh,230px);padding-bottom:14px}
+[data-view=end] #stage{height:34dvh;padding-bottom:16px}
+#fig{width:100%;height:100%;overflow:visible}
+#fig .ln{fill:none;stroke:#fff;stroke-width:.55;stroke-linecap:round;opacity:.42;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .8s var(--out) .15s,opacity .4s}
+#fig g.off .ln{stroke-dashoffset:1;opacity:0;transition-duration:.25s;transition-delay:0s}
+.dot{transition:transform .85s var(--spring)}
+.dot circle{fill:#fff;stroke:#fff;stroke-width:1;transform:scale(1);transform-box:fill-box;transform-origin:center;transition:transform .5s var(--spring),fill-opacity .25s,opacity .25s}
+.dot.wait circle{fill-opacity:.0;opacity:.6;transform:scale(.72)}
+.dot.now circle{fill-opacity:.35;opacity:1;transform:scale(1.3)}
+.dot.ok circle{transform:scale(1.12)}
+.dot.no circle{fill-opacity:0;opacity:.95;transform:scale(.85)}
+.dot.no path{opacity:1}
+.dot.rest circle{opacity:.35;transform:scale(.25)}
+.dot path{fill:none;stroke:#fff;stroke-width:1;stroke-linecap:round;opacity:0;transition:opacity .2s}
+
+#top{position:absolute;inset:env(safe-area-inset-top) 0 auto;display:flex;align-items:center;justify-content:space-between;height:58px;padding:0 20px;font-size:16px}
+#top strong{font-weight:650}
+#quit{min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+
+#panel{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;isolation:isolate}
+#panel::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--paper);border-radius:22px 22px 0 0;transform:translateY(102%);transition:transform .55s var(--out)}
+[data-view=quiz] #panel::before,[data-view=end] #panel::before{transform:none}
+.view{overflow-y:auto;overscroll-behavior:contain;padding:0 20px 20px}
+
+/* ---- home ---- */
+#home{display:flex;flex-direction:column;padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
+#name{flex:1;padding-top:14px}
+#name h1{font-size:clamp(34px,10vw,46px);line-height:1.04;font-weight:760;font-stretch:112%;letter-spacing:-.015em;text-wrap:balance}
+#name p{margin-top:12px;opacity:.9}
+#go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 20px}
+.b{min-height:56px;border-radius:14px;padding:10px 18px;font-weight:680;transition:transform .18s var(--out),opacity .2s}
+.b:active{transform:scale(.965)}
+.b.w{background:#fff;color:#141b2d}
+.b.l{box-shadow:inset 0 0 0 2px rgb(255 255 255/.65)}
+#chap{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+#tabs{position:relative;display:grid;grid-template-columns:repeat(5,1fr)}
+#tabs button{position:relative;min-height:52px;font-size:21px;font-weight:700;font-stretch:112%;opacity:.72;transition:opacity .25s,transform .45s var(--spring)}
+#tabs [aria-selected=true]{opacity:1;transform:scale(1.12)}
+#mark{position:absolute;left:0;top:0;width:20%;height:100%;border-radius:14px;background:rgb(255 255 255/.18);transition:transform .55s var(--spring);pointer-events:none}
+
+/* ---- question ---- */
+#quiz{color:var(--ink);padding-top:22px}
+#q{font-size:clamp(20px,5.6vw,25px);line-height:1.28;font-weight:680;letter-spacing:-.008em;text-wrap:pretty;max-width:34ch}
+#opts{display:grid;gap:9px;margin-top:20px}
+.o{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:13px;width:100%;min-height:56px;text-align:left;border-radius:14px;padding:11px 15px;line-height:1.35;transition:transform .18s var(--out),opacity .3s}
+.o::after{content:'';position:absolute;inset:0;border:1.5px solid var(--rule);border-radius:inherit;pointer-events:none;transition:border-color .25s}
+.o:not(:disabled):active{transform:scale(.98)}
+.o:disabled{cursor:default;color:inherit;opacity:.45}
+.o::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--fill,transparent);clip-path:circle(0 at var(--x,50%) var(--y,50%))}
+.o.ok{--fill:var(--good-bg);opacity:1}.o.ok::after{border:2px solid var(--good)}
+.o.no{--fill:var(--bad-bg);opacity:1}.o.no::after{border:2px solid var(--bad)}
+.o.ok::before,.o.no::before{clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path .55s var(--out)}
+.o .t{flex:1}
+.o svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--rule);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.o svg path{stroke-dasharray:1;stroke-dashoffset:1}
+.o.ok svg{stroke:var(--good)}.o.no svg{stroke:var(--bad)}
+.o.ok .y,.o.no .n{stroke-dashoffset:0;stroke-width:2.6;transition:stroke-dashoffset .35s var(--out) .12s}
+@media(hover:hover){.o:not(:disabled):hover::after{border:2px solid var(--field)}}
+
+/* ---- answer drawer ---- */
+#foot{color:var(--ink);display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s var(--out)}
+#foot.open{grid-template-rows:1fr}
+#foot>div{overflow:hidden;visibility:hidden;transition:visibility 0s .42s}
+#foot.open>div{visibility:visible;transition-delay:0s}
+#fb{padding:15px 20px calc(env(safe-area-inset-bottom) + 16px);background:var(--good-bg)}
+#fb.no{background:var(--bad-bg)}
+#fb strong{font-size:20px;font-weight:740;color:var(--good)}
+#fb.no strong{color:var(--bad)}
+.ar{font:500 17px/1.75 PlexArabic,Archivo,Tahoma,sans-serif;direction:rtl;text-align:right}
+#fb .ar{margin-top:6px}
+#next{width:100%;margin-top:13px;background:var(--field);color:#fff}
+
+/* ---- result ---- */
+#end{color:var(--ink);padding-top:22px;padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
+#score{font-size:clamp(36px,11vw,52px);line-height:1.05;font-weight:780;font-stretch:112%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#say{margin-top:8px;color:var(--soft)}
+#acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 30px}
+#acts .b{flex:1 1 150px}
+#acts .p{background:var(--field);color:#fff}
+#acts .s{box-shadow:inset 0 0 0 1.5px var(--rule)}
+#miss h2{font-size:22px;line-height:1.2;font-weight:720}
+.m{padding:17px 0;border-bottom:1px solid var(--rule)}
+.m:last-child{border:0}
+.m .mq{font-weight:660;line-height:1.35}
+.m dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:9px 0}
+.m dt{color:var(--soft)}.m dd{margin:0}
+.m .g{color:var(--good);font-weight:660}.m .r{color:var(--bad)}
+
+/* ---- wide screens: stage left, panel right ---- */
+@media(min-width:900px){
+  #app{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}
+  #stage,[data-view=quiz] #stage,[data-view=end] #stage{height:100dvh;padding:80px 5vw 6vh}
+  #fig{max-height:560px}
+  #top{padding:0 5vw}
+  #panel::before{border-radius:0;transform:translateX(102%)}
+  .view{padding-inline:5vw}
+  #home{justify-content:center;padding-bottom:0}
+  #name{flex:none;padding:0;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end}
+  #name h1{font-size:clamp(44px,4.6vw,68px)}
+  #go{max-width:440px;margin:30px 0}
+  #chap{max-width:440px}
+  #quiz{padding-top:14vh}#end{padding-top:12vh}
+  #q{font-size:28px}
+  #opts{max-width:600px}
+  #fb{padding-inline:5vw;padding-bottom:28px}
+  #next{width:auto;min-width:200px}
+}
+@media(max-height:680px) and (max-width:899px){#stage{height:38dvh}[data-view=quiz] #stage{height:128px}.o{min-height:50px;padding-block:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-header{background:var(--c);color:#fff;padding:26px 0 24px}
-header .w{display:flex;align-items:center;gap:18px}
-header b{font:800 76px/1 Cairo,sans-serif}
-header h1{font-size:30px}header p{margin:2px 0 0;font-size:15px}
-#bar{height:6px;background:var(--line)}#bar i{display:block;height:100%;width:0;background:var(--c);transition:width .25s}
-</style>
-<header><div class="w"><b id="num" hidden></b><div><h1 id="ttl">اختبر نفسك في الإدارة</h1><p id="sub">الفصول 7 إلى 11، والأسئلة من السلايدات فقط</p></div></div></header>
-<div id="bar" hidden><i></i></div>
-<style>
-main{padding-block:22px 48px}
-#home{display:grid;gap:12px}
-.ch{display:flex;align-items:center;gap:16px;width:100%;text-align:start;border:0;border-radius:12px;padding:14px 18px;color:#fff;background:var(--k)}
-.ch b{font:800 38px/1 Cairo,sans-serif;width:52px;flex:none}.ch span{flex:1;font-weight:700;font-size:18px;line-height:1.4}.ch small{display:block;font-weight:400;font-size:14px}.ch em{font-style:normal;font-size:14px;font-weight:600}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.p{background:var(--c);color:#fff;border:2px solid var(--c);border-radius:10px;padding:8px 22px;font-weight:700}
-.s{background:none;border:2px solid var(--line);border-radius:10px;padding:8px 18px;font-weight:600}
-.top{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:15px;margin-bottom:10px}.top button{background:none;border:0;text-decoration:underline;padding:0 4px}
-#qe{font-size:21px;line-height:1.45;font-weight:700}#qa{margin:6px 0 18px;color:var(--mut)}
-#opts{display:grid;gap:10px}
-#opts button{display:flex;gap:12px;align-items:center;direction:ltr;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 14px;font-weight:500}
-#opts button:not(:disabled):hover{border-color:var(--c)}#opts button:disabled{cursor:default;color:inherit}
-#opts b{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px}
-#opts .ok{background:var(--okb);border-color:var(--ok)}#opts .no{background:var(--nob);border-color:var(--no)}
-#fb{margin-top:16px;border-radius:12px;padding:12px 16px}#fb strong{display:block}
-#fb.ok{background:var(--okb)}#fb.ok strong{color:var(--ok)}#fb.no{background:var(--nob)}#fb.no strong{color:var(--no)}
-#score{font:800 72px/1.1 Cairo,sans-serif;direction:ltr;text-align:right}
-.miss{border-top:1px solid var(--line);padding:14px 0}.miss p{margin:3px 0}.miss .g{color:var(--ok);font-weight:700}.miss .r{color:var(--no)}
-</style>
-<main class="w">
-<section id="home"></section>
-<section id="start" hidden><h2>كم سؤالاً تريد؟</h2><p id="best"></p><div class="row"><button class="p" id="n10">10 أسئلة عشوائية</button><button class="p" id="n20">كل الأسئلة (20)</button><button class="s" data-home>كل الفصول</button></div></section>
-<section id="quiz" hidden><div class="top"><span id="cnt"></span><button id="quit">إنهاء</button></div><div id="qe" class="en" tabindex="-1"></div><p id="qa"></p><div id="opts"></div><div id="fb" role="status" hidden></div><div class="row"><button class="p" id="next" hidden>السؤال التالي</button></div></section>
-<section id="end" hidden><h2 id="msg" tabindex="-1"></h2><div id="score"></div><div class="row"><button class="p" id="redo">أعد أسئلة الأخطاء</button><button class="p" id="again">اختبار جديد</button><button class="s" data-home>كل الفصول</button></div><div id="miss" style="margin-top:24px"></div></section>
-<noscript>يحتاج هذا الاختبار إلى تفعيل JavaScript.</noscript>
-</main>
+<div id="app" data-view="home">
+  <div id="stage">
+    <div id="top"><strong id="where">Management self-test</strong><button id="quit" hidden>End quiz</button></div>
+    <svg id="fig" viewBox="0 0 120 90" aria-hidden="true"></svg>
+  </div>
+  <main id="panel">
+    <section id="home" class="view">
+      <div id="name"><h1 id="title" tabindex="-1">Managing in a global environment</h1><p id="best">20 questions from the lecture slides</p></div>
+      <div id="go"><button class="b w" id="n10">Quick 10</button><button class="b l" id="n20">All 20</button></div>
+      <div id="chap"><span aria-hidden="true">Chapter</span><div id="tabs" role="tablist" aria-label="Chapters"><span id="mark"></span></div></div>
+    </section>
+    <section id="quiz" class="view" hidden><h2 id="q" tabindex="-1"></h2><div id="opts"></div></section>
+    <section id="end" class="view" hidden><h1 id="score" tabindex="-1"></h1><p id="say"></p><div id="acts"><button class="b p" id="redo"></button><button class="b s" id="again">New quiz</button><button class="b s" id="chs">All chapters</button></div><div id="miss"></div></section>
+    <div id="foot"><div><div id="fb"><strong id="verdict" role="status"></strong><p class="ar" id="why" lang="ar"></p><button class="b" id="next">Next question</button></div></div></div>
+  </main>
+</div>
+<noscript>This quiz needs JavaScript turned on.</noscript>
+<script src="questions.js"></script>
 <script>
 {
-const Q={
-7:[
-{"q": "Viewing the world solely through one's own eyes and perspectives is called:", "a": "النظر إلى العالم من خلال عينيك ووجهة نظرك فقط يسمى:", "c": "Parochialism", "w": ["Globalization", "Geocentrism", "Americanization"], "e": "الضيق الأفقي (Parochialism) هو رؤية العالم من منظورك فقط."},
-{"q": "Which attitude holds that the best work approaches are those of the home country?", "a": "أي موقف يرى أن أفضل أساليب العمل هي أساليب البلد الأم؟", "c": "Ethnocentric", "w": ["Polycentric", "Geocentric", "Multidomestic"], "e": "Ethnocentric = البلد الأم (Home) هو الأفضل."},
-{"q": "Which attitude holds that host-country managers know the best practices for running their business?", "a": "أي موقف يرى أن مديري البلد المضيف أعلم بأفضل الممارسات؟", "c": "Polycentric", "w": ["Ethnocentric", "Geocentric", "Parochialistic"], "e": "Polycentric = البلد المضيف (Host)."},
-{"q": "A world-oriented view that uses the best approaches and people from around the globe is:", "a": "نظرة موجهة للعالم تستخدم أفضل الأساليب والأشخاص من أي مكان:", "c": "Geocentric", "w": ["Polycentric", "Ethnocentric", "Parochialistic"], "e": "Geocentric = العالم كله (World)."},
-{"q": "The WTO evolved in 1995 from which agreement?", "a": "من أي اتفاقية نشأت منظمة التجارة العالمية عام 1995؟", "c": "GATT", "w": ["NAFTA", "ASEAN", "EU"], "e": "نشأت WTO من الاتفاقية العامة للتعريفات الجمركية والتجارة GATT."},
-{"q": "According to the slides, the WTO has:", "a": "حسب السلايدات، تضم منظمة التجارة العالمية:", "c": "149 members and 32 observers", "w": ["132 members and 49 observers", "194 members and 23 observers", "149 members and no observers"], "e": "149 دولة عضواً و32 حكومة مراقبة."},
-{"q": "The WTO is the only global organization dealing with the rules of trade among nations.", "a": "منظمة التجارة العالمية هي المنظمة العالمية الوحيدة المختصة بقواعد التجارة بين الدول.", "c": "True", "w": ["False"], "e": "نعم، وهي أيضاً تراقب التجارة العالمية وتشجعها."},
-{"q": "An MNC that decentralizes management and other decisions to the local country is a:", "a": "شركة متعددة الجنسيات تفوض الإدارة والقرارات للبلد المحلي:", "c": "Multidomestic corporation", "w": ["Global company", "Transnational corporation", "Foreign subsidiary"], "e": "Multidomestic = لا مركزية، القرار في البلد المحلي."},
-{"q": "An MNC that centralizes its management and other decisions in the home country is a:", "a": "شركة متعددة الجنسيات تركز الإدارة والقرارات في البلد الأم:", "c": "Global company", "w": ["Multidomestic corporation", "Borderless organization", "Joint venture"], "e": "Global company = مركزية، القرار في البلد الأم."},
-{"q": "Which organization eliminated structural divisions that impose artificial geographic barriers?", "a": "أي منظمة ألغت التقسيمات الهيكلية التي تفرض حواجز جغرافية مصطنعة؟", "c": "Transnational (borderless) organization", "w": ["Multidomestic corporation", "Global company", "Foreign subsidiary"], "e": "عابرة للحدود، وتنظم نفسها حسب خطوط الأعمال."},
-{"q": "A transnational organization reflects which attitude?", "a": "أي موقف تعكسه المنظمة العابرة للحدود؟", "c": "Geocentric", "w": ["Ethnocentric", "Polycentric", "Parochialistic"], "e": "السلايد: منظمة على خطوط الأعمال بما يعكس geocentric attitude."},
-{"q": "Partners agree to form a separate, independent organization for some business purpose. This is a:", "a": "يتفق الشركاء على تأسيس منظمة منفصلة ومستقلة لغرض تجاري. هذا هو:", "c": "Joint venture", "w": ["Foreign subsidiary", "Global company", "Multidomestic corporation"], "e": "المشروع المشترك نوع خاص من التحالف الاستراتيجي."},
-{"q": "Directly investing in a foreign country by setting up a separate, independent facility or office is a:", "a": "الاستثمار المباشر في دولة أجنبية بإنشاء منشأة أو مكتب مستقل:", "c": "Foreign subsidiary", "w": ["Strategic alliance", "Joint venture", "Global sourcing"], "e": "الشركة التابعة الأجنبية Foreign subsidiary."},
-{"q": "In Exhibit 4-3, which method requires the minimal global investment?", "a": "في الشكل 4-3، أي طريقة تتطلب أقل استثمار عالمي؟", "c": "Global sourcing", "w": ["Foreign subsidiary", "Joint venture", "Strategic alliance"], "e": "يبدأ الشكل بـ Global sourcing عند طرف الاستثمار القليل."},
-{"q": "In a free market economy, resources are primarily owned and controlled by:", "a": "في اقتصاد السوق الحر، الموارد مملوكة ومدارة أساساً من:", "c": "The private sector", "w": ["A central government", "The WTO", "Labor unions"], "e": "السوق الحر = القطاع الخاص."},
-{"q": "In a planned economy, all economic decisions are planned by:", "a": "في الاقتصاد المخطط، من يخطط جميع القرارات الاقتصادية؟", "c": "A central government", "w": ["The private sector", "Foreign investors", "Host-country managers"], "e": "الاقتصاد المخطط = حكومة مركزية."},
-{"q": "Which of these is a monetary and financial factor?", "a": "أي مما يلي من العوامل النقدية والمالية؟", "c": "Inflation rates", "w": ["National culture", "Fair and honest elections", "Legal procedures"], "e": "العوامل: أسعار الصرف، معدلات التضخم، السياسات الضريبية."},
-{"q": "National culture always has less influence on an organization than its organization culture.", "a": "تأثير الثقافة الوطنية على المنظمة أقل دائماً من تأثير ثقافتها التنظيمية.", "c": "False", "w": ["True"], "e": "العكس: قد يكون تأثير الثقافة الوطنية أكبر من الثقافة التنظيمية."},
-{"q": "Which of these is a RISK of globalization, not a challenge?", "a": "أي مما يلي من مخاطر العولمة وليس من التحديات؟", "c": "Loss of investments in unstable countries", "w": ["Openness associated with globalization", "Significant cultural differences", "Adjusting leadership styles"], "e": "المخاطر: خسارة الاستثمارات، الإرهاب، الترابط الاقتصادي."},
-{"q": "In a joint venture, partners work together without forming a separate organization.", "a": "في المشروع المشترك يعمل الشركاء معاً دون تأسيس منظمة منفصلة.", "c": "False", "w": ["True"], "e": "يتفق الشركاء على تأسيس منظمة منفصلة ومستقلة."}],
-8:[
-{"q": "The formal arrangement of jobs within an organization is its:", "a": "الترتيب الرسمي للوظائف داخل المنظمة هو:", "c": "Organizational structure", "w": ["Organizational design", "Chain of command", "Formalization"], "e": "الهيكل التنظيمي هو ترتيب الوظائف، أما التصميم فهو عملية اتخاذ القرارات."},
-{"q": "Organizational design involves decisions about how many key elements?", "a": "كم عنصراً أساسياً يتضمنه التصميم التنظيمي؟", "c": "Six", "w": ["Four", "Five", "Seven"], "e": "ستة: التخصص، الأقسام، تسلسل الأوامر، نطاق الإشراف، المركزية، الرسمية."},
-{"q": "Which of these is NOT one of the six key elements of organizational design?", "a": "أي مما يلي ليس من العناصر الستة للتصميم التنظيمي؟", "c": "Employee compensation", "w": ["Span of control", "Formalization", "Departmentalization"], "e": "التعويضات ليست من العناصر الستة."},
-{"q": "Boredom, fatigue, stress and higher turnover can result from:", "a": "الملل والإرهاق والضغط وارتفاع ترك العمل قد تنتج عن:", "c": "Overspecialization", "w": ["Decentralization", "Employee empowerment", "Low formalization"], "e": "التخصص الزائد يسبب خسائر بشرية human diseconomies."},
-{"q": "Grouping jobs on the basis of territory is which departmentalization?", "a": "تجميع الوظائف على أساس المنطقة هو أي نوع من التقسيم؟", "c": "Geographical", "w": ["Process", "Functional", "Customer"], "e": "الجغرافي = المنطقة أو الموقع."},
-{"q": "Grouping jobs on the basis of product or customer flow is which departmentalization?", "a": "تجميع الوظائف على أساس تدفق المنتج أو العميل:", "c": "Process", "w": ["Product", "Customer", "Functional"], "e": "انتبه: التدفق (flow) = Process، وليس Product."},
-{"q": "Poor communication across areas is a disadvantage of which departmentalization?", "a": "ضعف التواصل بين المجالات عيب في أي نوع من التقسيم؟", "c": "Functional", "w": ["Geographical", "Process", "Customer"], "e": "من عيوب التقسيم الوظيفي في Exhibit 9-2."},
-{"q": "The line of authority that clarifies who reports to whom is the:", "a": "خط السلطة الذي يوضح من يتبع من:", "c": "Chain of command", "w": ["Span of control", "Unity of command", "Organizational chart"], "e": "تسلسل الأوامر يمتد من أعلى المستويات إلى أدناها."},
-{"q": "The rights inherent in a managerial position to tell people what to do are called:", "a": "الحقوق المرتبطة بالمنصب الإداري في توجيه الناس لما يفعلونه:", "c": "Authority", "w": ["Responsibility", "Empowerment", "Formalization"], "e": "السلطة = حق إصدار الأوامر، المسؤولية = الالتزام بالأداء."},
-{"q": "The concept that a person should report to only one boss is:", "a": "مبدأ أن يتبع الشخص رئيساً واحداً فقط:", "c": "Unity of command", "w": ["Chain of command", "Span of control", "Centralization"], "e": "وحدة الأمر = رئيس واحد."},
-{"q": "With 4,096 employees, how many managers are needed with a span of 8?", "a": "مع 4,096 موظفاً، كم مديراً نحتاج إذا كان نطاق الإشراف 8؟", "c": "585", "w": ["1,365", "512", "4,096"], "e": "نطاق 8 يحتاج 585 مديراً، ونطاق 4 يحتاج 1,365."},
-{"q": "Pushing decision making down to managers closest to the action is:", "a": "دفع اتخاذ القرار إلى المديرين الأقرب إلى الحدث:", "c": "Decentralization", "w": ["Centralization", "Formalization", "Work specialization"], "e": "اللامركزية = القرار عند الأقرب للحدث."},
-{"q": "Highly formalized jobs give employees a lot of discretion over what is to be done.", "a": "الوظائف ذات الرسمية العالية تعطي الموظف حرية كبيرة في تحديد ما يجب عمله.", "c": "False", "w": ["True"], "e": "كلما زادت الرسمية قلت حرية الموظف."},
-{"q": "As an organization grows larger, its structure tends to change from:", "a": "كلما كبرت المنظمة يميل هيكلها إلى التحول من:", "c": "Organic to mechanistic", "w": ["Mechanistic to organic", "Functional to simple", "Centralized to decentralized"], "e": "مع زيادة التخصص والأقسام والمركزية والقواعد."},
-{"q": "Mechanistic structures tend to be most effective in which environment?", "a": "الهياكل الآلية أكثر فاعلية في أي بيئة؟", "c": "Stable and simple", "w": ["Dynamic and complex", "Dynamic and simple", "Uncertain and global"], "e": "الآلي للمستقرة والبسيطة، والعضوي للديناميكية والمعقدة."},
-{"q": "In Woodward's classification, producing large batches of output is:", "a": "في تصنيف Woodward، إنتاج دفعات كبيرة هو:", "c": "Mass production", "w": ["Unit production", "Process production", "Routine production"], "e": "Unit = وحدات أو دفعات صغيرة، Process = عملية مستمرة."},
-{"q": "Non-routine technology is associated with organic organizations.", "a": "التقنية غير الروتينية ترتبط بالمنظمات العضوية.", "c": "True", "w": ["False"], "e": "الروتينية = آلي، غير الروتينية = عضوي."},
-{"q": "Low departmentalization, wide spans, centralized authority and little formalization describe a:", "a": "أقسام قليلة ونطاق واسع وسلطة مركزية ورسمية قليلة:", "c": "Simple structure", "w": ["Functional structure", "Divisional structure", "Matrix structure"], "e": "هذه خصائص الهيكل البسيط."},
-{"q": "In which structure do participants have two managers?", "a": "في أي هيكل يكون للمشارك مديران اثنان؟", "c": "Matrix structure", "w": ["Simple structure", "Divisional structure", "Team structure"], "e": "المصفوفي والمشروعات: مشاركون لهم مديران."},
-{"q": "A small core organization that outsources its major business functions is a:", "a": "منظمة صغيرة تسند وظائفها الرئيسية لجهات خارجية:", "c": "Network organization", "w": ["Virtual organization", "Modular organization", "Learning organization"], "e": "Virtual توظف متخصصين مؤقتاً، وModular تأخذ مكونات المنتج من موردين."}],
-9:[
-{"q": "HRM treats employees as partners to achieve competitive success. This makes HRM:", "a": "معاملة الموظفين كشركاء لتحقيق النجاح التنافسي تجعل إدارة الموارد البشرية:", "c": "An important strategic tool", "w": ["A legal requirement", "A cost-control program", "A form of decruitment"], "e": "الأداة الاستراتيجية: النجاح التنافسي من خلال الناس."},
-{"q": "Labor unions protect workers' interests mainly through:", "a": "تحمي النقابات العمالية مصالح العمال من خلال:", "c": "Collective bargaining", "w": ["Affirmative action", "Online recruiting", "Performance appraisal"], "e": "المفاوضة الجماعية على الأجور والساعات وظروف العمل."},
-{"q": "Programs that enhance the status of members of protected groups are:", "a": "برامج ترفع من وضع أفراد الفئات المحمية:", "c": "Affirmative action", "w": ["Collective bargaining", "Work sampling", "Wellness programs"], "e": "العمل الإيجابي Affirmative action."},
-{"q": "HR planning only deals with current employees, not future needs.", "a": "تخطيط الموارد البشرية يهتم بالموظفين الحاليين فقط دون الاحتياجات المستقبلية.", "c": "False", "w": ["True"], "e": "له خطوتان: تقييم الموارد الحالية، ثم الاحتياجات المستقبلية."},
-{"q": "An assessment that defines a job and the behaviors necessary to perform it is:", "a": "تقييم يحدد الوظيفة والسلوكيات اللازمة لأدائها:", "c": "Job analysis", "w": ["Job description", "Job specification", "HR inventory"], "e": "تحليل الوظيفة يتطلب مقابلات وملاحظة وتقارير ذاتية."},
-{"q": "A written statement of the minimum qualifications a person must possess is a:", "a": "بيان مكتوب بالحد الأدنى من مؤهلات الشخص:", "c": "Job specification", "w": ["Job description", "Job analysis", "Application form"], "e": "Specification يصف الشخص، وDescription يصف الوظيفة."},
-{"q": "The process of reducing a surplus of employees is called:", "a": "عملية تقليل فائض الموظفين تسمى:", "c": "Decruitment", "w": ["Recruitment", "Selection", "Orientation"], "e": "Decruitment عكس Recruitment."},
-{"q": "Rejecting an applicant who would have been successful is a:", "a": "رفض متقدم كان سينجح هو:", "c": "Reject error", "w": ["Accept error", "Correct decision", "Validity error"], "e": "خطأ الرفض. أما قبول من سيفشل فهو خطأ القبول."},
-{"q": "Written tests are relatively good predictors for which positions?", "a": "الاختبارات المكتوبة متنبئ جيد نسبياً لأي وظائف؟", "c": "Supervisory positions", "w": ["Physical positions", "Temporary positions", "Online positions"], "e": "السلايد: good predictor for supervisory positions."},
-{"q": "Facilities where candidates undergo performance simulations to evaluate managerial potential are:", "a": "مرافق يخضع فيها المرشحون لمحاكاة الأداء لتقييم إمكاناتهم الإدارية:", "c": "Assessment centers", "w": ["Work sampling units", "Orientation centers", "Wellness programs"], "e": "مراكز التقييم للإمكانات الإدارية."},
-{"q": "Why do reference checks lack validity?", "a": "لماذا يفتقر فحص المعرفين إلى الصدق؟", "c": "Applicants select their own references", "w": ["They take too much time", "They are illegal", "They measure physical ability"], "e": "المتقدم يختار المعرفين بنفسه فتكون النتائج إيجابية فقط."},
-{"q": "Education that introduces a new employee to the job and the organization is:", "a": "تعليم يعرّف الموظف الجديد بوظيفته وبالمنظمة:", "c": "Orientation", "w": ["Job rotation", "Mentoring", "Selection"], "e": "نوعاه: وحدة العمل والمنظمة."},
-{"q": "Which of these is a technology-based training method?", "a": "أي مما يلي طريقة تدريب تقنية؟", "c": "E-learning", "w": ["Job rotation", "Classroom lectures", "Workbooks and manuals"], "e": "البقية طرق تقليدية."},
-{"q": "Which appraisal method may measure the evaluator's writing ability more than actual performance?", "a": "أي طريقة تقييم قد تقيس كتابة المقيّم أكثر من الأداء الفعلي؟", "c": "Written essays", "w": ["Critical incidents", "Graphic rating scales", "MBO"], "e": "هذا عيب المقالات المكتوبة، وميزتها السهولة."},
-{"q": "Which appraisal method is thorough but time-consuming?", "a": "أي طريقة تقييم شاملة لكنها تستهلك وقتاً؟", "c": "360-degree appraisals", "w": ["Graphic rating scales", "Written essays", "Multiperson comparisons"], "e": "ميزة 360 درجة أنها شاملة Thorough."},
-{"q": "Which method focuses on specific, measurable job behaviors but is difficult to develop?", "a": "أي طريقة تركز على سلوكيات محددة وقابلة للقياس لكنها صعبة الإعداد؟", "c": "BARS", "w": ["MBO", "Written essays", "Critical incidents"], "e": "BARS مقاييس التقدير المرتكزة على السلوك."},
-{"q": "Which appraisal method raises legal concerns and is unwieldy with many employees?", "a": "أي طريقة تثير مخاوف قانونية وتصعب مع عدد كبير من الموظفين؟", "c": "Multiperson comparisons", "w": ["360-degree appraisals", "BARS", "Graphic rating scales"], "e": "مقارنة الموظفين ببعضهم."},
-{"q": "The planned elimination of jobs in an organization is:", "a": "الإلغاء المخطط للوظائف في المنظمة:", "c": "Downsizing", "w": ["Job sharing", "Decentralization", "Job rotation"], "e": "تقليص الحجم Downsizing."},
-{"q": "Which of these is a family-friendly benefit?", "a": "أي مما يلي من المزايا المراعية للأسرة؟", "c": "On-site child care", "w": ["Charging more for poor health habits", "Reducing pension benefits", "Reference checks"], "e": "ومنها أيضاً: الدوام المرن وتقاسم الوظيفة."},
-{"q": "Workplace romances can create potential liability for harassment.", "a": "قد تعرّض العلاقات العاطفية في العمل المنظمة لمسؤولية قانونية بتهمة التحرش.", "c": "True", "w": ["False"], "e": "هذا ما ذكره السلايد عن Workplace romances."}],
-10:[
-{"q": "Groups independently formed to meet the social needs of members are:", "a": "جماعات تتكون بشكل مستقل لتلبية الاحتياجات الاجتماعية:", "c": "Informal groups", "w": ["Formal groups", "Command groups", "Task groups"], "e": "غير الرسمية = احتياجات اجتماعية."},
-{"q": "A group of individuals who report directly to a given manager is a:", "a": "جماعة من أفراد يتبعون مديراً معيناً مباشرة:", "c": "Command group", "w": ["Task group", "Virtual team", "Informal group"], "e": "تحددها الخريطة التنظيمية."},
-{"q": "Which group is often temporary and disbands after finishing its job?", "a": "أي جماعة مؤقتة غالباً وتنحل بعد إنجاز عملها؟", "c": "Task group", "w": ["Command group", "Self-managed team", "Informal group"], "e": "جماعة المهمة Task group."},
-{"q": "In which stage does intragroup conflict occur over control and leadership?", "a": "في أي مرحلة يحدث الصراع الداخلي حول السيطرة والقيادة؟", "c": "Storming", "w": ["Forming", "Norming", "Performing"], "e": "Storming = العاصفة."},
-{"q": "In which stage does the group become cohesive and establish norms?", "a": "في أي مرحلة تتماسك الجماعة وتضع معاييرها؟", "c": "Norming", "w": ["Storming", "Performing", "Adjourning"], "e": "Norming = وضع المعايير."},
-{"q": "What is the correct order of the stages?", "a": "ما الترتيب الصحيح للمراحل؟", "c": "Forming, storming, norming, performing, adjourning", "w": ["Forming, norming, storming, performing, adjourning", "Storming, forming, norming, adjourning, performing", "Forming, storming, performing, norming, adjourning"], "e": "التكوين، العاصفة، المعايير، الأداء، الانفضاض."},
-{"q": "Which of these is an external condition imposed on the group?", "a": "أي مما يلي ظرف خارجي مفروض على الجماعة؟", "c": "Organization's strategy", "w": ["Personality traits", "Group norms", "Group size"], "e": "ومنها: علاقات السلطة، اللوائح، الموارد، ثقافة المنظمة."},
-{"q": "Uncertainty about role expectations is called:", "a": "عدم الوضوح بشأن توقعات الدور يسمى:", "c": "Role ambiguity", "w": ["Role conflict", "Groupthink", "Social loafing"], "e": "الغموض ambiguity، أما الصراع فهو توقعات مختلفة."},
-{"q": "Extensive pressure in a cohesive or threatened group that makes members change their opinions is:", "a": "ضغط شديد في جماعة متماسكة أو مهددة يجعل الأعضاء يغيرون آراءهم:", "c": "Groupthink", "w": ["Social loafing", "Role conflict", "Status system"], "e": "التفكير الجماعي Groupthink."},
-{"q": "Expending less effort when working collectively than individually is:", "a": "بذل جهد أقل عند العمل الجماعي مقارنة بالعمل الفردي:", "c": "Social loafing", "w": ["Groupthink", "Conformity", "Role ambiguity"], "e": "التكاسل الاجتماعي."},
-{"q": "Compared with small groups, large groups:", "a": "مقارنة بالجماعات الصغيرة، الجماعات الكبيرة:", "c": "Solve problems better", "w": ["Complete tasks faster", "Make more effective use of facts", "Avoid social loafing"], "e": "الصغيرة أسرع وأفضل استخداماً للحقائق."},
-{"q": "High cohesiveness with low goal alignment leads to:", "a": "تماسك عالٍ مع توافق منخفض مع أهداف المنظمة يؤدي إلى:", "c": "A decrease in productivity", "w": ["A strong increase in productivity", "A moderate increase in productivity", "No significant effect"], "e": "Exhibit 11-5: ينخفض الإنتاج."},
-{"q": "Which is a disadvantage of group decision making?", "a": "أي مما يلي من عيوب القرار الجماعي؟", "c": "Minority domination", "w": ["More diverse alternatives", "Increased legitimacy", "Increased acceptance of a solution"], "e": "العيوب: الوقت، سيطرة الأقلية، ضغط الامتثال، غموض المسؤولية."},
-{"q": "Which view says conflict is absolutely necessary for effective group performance?", "a": "أي نظرة ترى أن الصراع ضروري لأداء فعال؟", "c": "Interactionist view", "w": ["Traditional view", "Human relations view", "Dysfunctional view"], "e": "التقليدية: تجنبه. العلاقات الإنسانية: طبيعي. التفاعلية: ضروري."},
-{"q": "Conflict over how the work gets done is:", "a": "الصراع حول طريقة أداء العمل هو:", "c": "Process conflict", "w": ["Task conflict", "Relationship conflict", "Role conflict"], "e": "Task = المحتوى والأهداف، Process = الطريقة."},
-{"q": "Which conflict-management technique is high in both assertiveness and cooperativeness?", "a": "أي أسلوب لإدارة الصراع مرتفع في الحزم والتعاون معاً؟", "c": "Collaborating", "w": ["Forcing", "Accommodating", "Avoiding"], "e": "Exhibit 11-8: حل مفيد لجميع الأطراف."},
-{"q": "In a work team, unlike a work group:", "a": "في فريق العمل، بخلاف جماعة العمل:", "c": "The leadership role is shared", "w": ["One leader is clearly in charge", "Members are accountable only to self", "Work is done individually"], "e": "البقية من صفات جماعات العمل (Exhibit 11-9)."},
-{"q": "A team that operates without a manager and is responsible for a complete work process is:", "a": "فريق يعمل بدون مدير ومسؤول عن عملية عمل كاملة:", "c": "Self-managed work team", "w": ["Problem-solving team", "Cross-functional team", "Virtual team"], "e": "الفريق ذاتي الإدارة."},
-{"q": "A team of experts in various specialties working together is:", "a": "فريق من خبراء في تخصصات مختلفة يعملون معاً:", "c": "Cross-functional team", "w": ["Problem-solving team", "Virtual team", "Command group"], "e": "متعدد الوظائف Cross-functional."},
-{"q": "A social network is the pattern of informal connections among individuals within groups.", "a": "الشبكة الاجتماعية هي أنماط الروابط غير الرسمية بين الأفراد داخل الجماعات.", "c": "True", "w": ["False"], "e": "وقد تساعد أو تعيق فاعلية الفريق."}],
-11:[
-{"q": "Motivation is a personal trait.", "a": "الدافعية سمة شخصية.", "c": "False", "w": ["True"], "e": "هي نتيجة تفاعل بين الشخص والموقف وليست سمة شخصية."},
-{"q": "Which element of motivation is a measure of intensity or drive?", "a": "أي عنصر من عناصر الدافعية يقيس الشدة أو الحماس؟", "c": "Energy", "w": ["Direction", "Persistence", "Autonomy"], "e": "العناصر: Energy وDirection وPersistence."},
-{"q": "Which needs are lower-order (external) in Maslow's hierarchy?", "a": "ما الحاجات الدنيا (الخارجية) في هرم ماسلو؟", "c": "Physiological and safety", "w": ["Safety and social", "Social and esteem", "Esteem and self-actualization"], "e": "العليا: الاجتماعية والتقدير وتحقيق الذات."},
-{"q": "Which need is at the top of Maslow's hierarchy?", "a": "أي حاجة في قمة هرم ماسلو؟", "c": "Self-actualization", "w": ["Esteem", "Social", "Safety"], "e": "تحقيق الذات في القمة."},
-{"q": "According to Maslow, a satisfied need:", "a": "حسب ماسلو، الحاجة المشبعة:", "c": "No longer motivates", "w": ["Motivates even more", "Becomes a hygiene factor", "Moves lower in the hierarchy"], "e": "الحاجة المشبعة لم تعد تحفز."},
-{"q": "Which theory assumes workers dislike work and require close supervision?", "a": "أي نظرية تفترض أن العاملين يكرهون العمل ويحتاجون إشرافاً دقيقاً؟", "c": "Theory X", "w": ["Theory Y", "Equity theory", "Three-needs theory"], "e": "X سلبية، وY إيجابية."},
-{"q": "In Herzberg's theory, hygiene factors are:", "a": "في نظرية هيرزبرج، العوامل الصحية هي:", "c": "Extrinsic factors that create dissatisfaction", "w": ["Intrinsic factors that create satisfaction", "Extrinsic factors that create satisfaction", "Intrinsic factors that create dissatisfaction"], "e": "الصحية خارجية = عدم الرضا، المحفزات داخلية = الرضا."},
-{"q": "According to Herzberg, the opposite of satisfaction is:", "a": "حسب هيرزبرج، عكس الرضا هو:", "c": "No satisfaction", "w": ["Dissatisfaction", "No dissatisfaction", "Low performance"], "e": "ليس عدم الرضا، بل «لا رضا»."},
-{"q": "In McClelland's theory, the need to influence the behavior of others is:", "a": "في نظرية ماكليلاند، الحاجة للتأثير في سلوك الآخرين هي:", "c": "nPow", "w": ["nAch", "nAff", "JCM"], "e": "nAch للإنجاز، وnAff للعلاقات."},
-{"q": "Which goals lead to the highest performance?", "a": "أي أهداف تؤدي إلى أعلى أداء؟", "c": "Accepted, specific and challenging yet achievable", "w": ["Easy and general", "Secret and very general", "No goals at all"], "e": "نظرية تحديد الأهداف."},
-{"q": "Reinforcement theory assumes behavior is a function of its:", "a": "تفترض نظرية التعزيز أن السلوك دالة لـ:", "c": "Consequences", "w": ["Internal needs", "Goals", "Personality"], "e": "السلوك دالة لنتائجه وسببه خارجي."},
-{"q": "In reinforcement theory, punishment is better than ignoring undesired behavior.", "a": "في نظرية التعزيز، العقاب أفضل من تجاهل السلوك غير المرغوب.", "c": "False", "w": ["True"], "e": "التجاهل أفضل، لأن العقاب قد يولّد سلوكيات سلبية إضافية."},
-{"q": "Increasing the number and frequency of tasks in a job is:", "a": "زيادة عدد المهام وتكرارها في الوظيفة:", "c": "Job enlargement", "w": ["Job enrichment", "Job sharing", "Job depth"], "e": "التوسيع يزيد النطاق scope."},
-{"q": "Increasing responsibility and autonomy in a job is:", "a": "زيادة المسؤولية والاستقلالية في الوظيفة:", "c": "Job enrichment", "w": ["Job enlargement", "Job scope", "Task identity"], "e": "الإثراء يزيد العمق depth."},
-{"q": "Which is NOT one of the five JCM characteristics?", "a": "أي مما يلي ليس من الخصائص الخمس في JCM؟", "c": "Pay level", "w": ["Skill variety", "Autonomy", "Feedback"], "e": "الخمس: تنوع المهارات، هوية المهمة، أهميتها، الاستقلالية، التغذية الراجعة."},
-{"q": "\"Does the job produce a complete work?\" describes:", "a": "«هل تنتج الوظيفة عملاً كاملاً؟» يصف:", "c": "Task identity", "w": ["Task significance", "Skill variety", "Autonomy"], "e": "هوية المهمة = عمل كامل."},
-{"q": "In equity theory, employees compare their own ratio of:", "a": "في نظرية العدالة، يقارن الموظف نسبة:", "c": "Inputs and outcomes with relevant others", "w": ["Goals and rewards with last year", "Needs and motives with the manager", "Skills and tasks with the job description"], "e": "النسبة بين المدخلات والمخرجات مقابل الآخرين."},
-{"q": "Which is a possible response to perceived inequity?", "a": "أي مما يلي رد فعل محتمل على عدم العدالة؟", "c": "Choosing a different referent", "w": ["Creating natural work units", "Setting easier goals", "Opening feedback channels"], "e": "ومنها أيضاً: تغيير الجهد، التشويه، ترك الوظيفة."},
-{"q": "Collectivist cultures view rewards as:", "a": "ترى الثقافات الجماعية المكافآت على أنها:", "c": "Entitlements based on individual needs", "w": ["Payment for individual performance", "Hygiene factors", "A form of punishment"], "e": "استحقاقات توزع حسب الحاجة لا الأداء."},
-{"q": "Which is a slide guideline for motivating employees?", "a": "أي مما يلي من إرشادات السلايدات لتحفيز الموظفين؟", "c": "Link rewards to performance", "w": ["Ignore money", "Give everyone the same reward", "Avoid using goals"], "e": "ومنها: اجعل المكافآت فردية، ولا تتجاهل المال."}]};
-const M={7:['الإدارة في بيئة عالمية','Managing in a Global Environment','#0e7c70'],8:['الهيكل والتصميم التنظيمي','Organizational Structure and Design','#7a4e9e'],9:['إدارة الموارد البشرية','Managing Human Resources','#9a6510'],10:['إدارة الفرق','Managing Teams','#1d5a8c'],11:['الدافعية وتحفيز الموظفين','Motivation','#b4433c']};
-const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const get=n=>{try{return JSON.parse(localStorage.getItem('best-ch'+n))}catch{return null}},put=(n,v)=>{try{localStorage.setItem('best-ch'+n,JSON.stringify(v))}catch{}};
-let S={v:'home',ch:0,list:[],i:0,ans:[],redo:false};
-const show=v=>{S.v=v;for(const k of['home','start','quiz','end'])$(k).hidden=k!==v;$('bar').hidden=v!=='quiz';scrollTo(0,0)};
-const head=n=>{document.documentElement.style.setProperty('--c',n?M[n][2]:'#17284a');$('num').hidden=!n;$('num').textContent=n||'';$('ttl').textContent=n?M[n][0]:'اختبر نفسك في الإدارة';$('sub').textContent=n?M[n][1]:'الفصول 7 إلى 11، والأسئلة من السلايدات فقط'};
-const home=()=>{head(0);$('home').innerHTML=Object.keys(M).map(n=>{const b=get(n);return `<button class="ch" style="--k:${M[n][2]}" data-ch="${n}"><b>${n}</b><span>${M[n][0]}<small dir="ltr" style="text-align:right">${M[n][1]}</small></span><em>${b?`أفضل نتيجة ${+b}%`:'20 سؤالاً'}</em></button>`}).join('');show('home')};
-const start=n=>{S.ch=n;head(n);const b=get(n);$('best').textContent=b?`أفضل نتيجة لك في هذا الفصل: ${+b}%`:'تظهر الإجابة الصحيحة وشرحها بعد كل سؤال.';show('start')};
-const go=(ids,redo)=>{S.list=mix(ids).map(id=>{const q=Q[S.ch][id];return{id,o:q.w.length===1?['True','False']:mix([q.c,...q.w])}});S.i=0;S.ans=[];S.redo=!!redo;show('quiz');ask()};
-const ask=()=>{const{id,o}=S.list[S.i],q=Q[S.ch][id],a=S.ans[S.i];$('cnt').textContent=`السؤال ${S.i+1} من ${S.list.length}`;$('bar').firstElementChild.style.width=(S.i+(a!=null))/S.list.length*100+'%';$('qe').textContent=q.q;$('qa').textContent=q.a;
- $('opts').innerHTML=o.map((t,k)=>`<button data-k="${k}" ${a!=null?'disabled':''} class="${a!=null?(t===q.c?'ok':t===a?'no':''):''}"><b>${'ABCD'[k]}</b><span>${esc(t)}</span></button>`).join('');
- const f=$('fb');f.hidden=$('next').hidden=a==null;if(a!=null){const g=a===q.c;f.className=g?'ok':'no';f.innerHTML=`<strong>${g?'إجابة صحيحة':'إجابة خاطئة'}</strong>${esc(q.e)}`;$('next').textContent=S.i+1<S.list.length?'السؤال التالي':'اعرض النتيجة'}};
-const wrong=()=>S.list.filter((x,i)=>S.ans[i]!=null&&S.ans[i]!==Q[S.ch][x.id].c);
-const end=()=>{const n=S.ans.length;if(!n)return start(S.ch);const w=wrong(),r=n-w.length,p=Math.round(r/n*100);if(!S.redo&&n===S.list.length&&n>=10&&p>(get(S.ch)||0))put(S.ch,p);
- $('msg').textContent=p===100?'ممتاز، كل إجاباتك صحيحة':p>=80?'مستواك قوي، راجع القليل المتبقي':p>=60?'جيد، راجع الأخطاء ثم أعد الاختبار':'راجع ملخص الفصل ثم حاول مرة أخرى';$('score').textContent=`${r} / ${n}`;$('redo').hidden=!w.length;
- $('miss').innerHTML=w.length?'<h2>راجع أخطاءك</h2>'+w.map(x=>{const q=Q[S.ch][x.id];return `<div class="miss"><p class="en"><strong>${esc(q.q)}</strong></p><p>${esc(q.a)}</p><p class="en r">✗ ${esc(S.ans[S.list.indexOf(x)])}</p><p class="en g">✓ ${esc(q.c)}</p><p>${esc(q.e)}</p></div>`}).join(''):'';show('end');$('msg').focus({preventScroll:true})};
-const all=()=>[...Array(20).keys()];
-const route=()=>{const m=/^#ch(7|8|9|10|11)$/.exec(location.hash);m?start(+m[1]):home()};
-const goHome=()=>{location.hash?location.hash='':home()};
-document.addEventListener('click',e=>{const c=e.target.closest('[data-ch]'),k=e.target.closest('[data-k]');if(c)location.hash='ch'+c.dataset.ch;else if(e.target.closest('[data-home]'))goHome();else if(k&&S.ans[S.i]==null){S.ans[S.i]=S.list[S.i].o[k.dataset.k];ask();$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'})}});
-$('n10').onclick=()=>go(mix(all()).slice(0,10));$('n20').onclick=()=>go(all());$('quit').onclick=end;$('again').onclick=()=>start(S.ch);$('redo').onclick=()=>go(wrong().map(x=>x.id),true);
-$('next').onclick=()=>{if(S.i+1<S.list.length){S.i++;ask();scrollTo(0,0);$('qe').focus({preventScroll:true})}else end()};
-addEventListener('hashchange',route);
-const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
-const boot=d=>{if(d?.v==='quiz'&&Q[d.ch]&&d.list?.length){S=d;head(S.ch);show('quiz');ask()}else route()};
-hot?.ready?hot.ready(boot):boot(hot?.data);
+const CH = {
+  7:  ['Managing in a global environment', '#0b6b60'],
+  8:  ['Organizational structure and design', '#6b4190'],
+  9:  ['Managing human resources', '#94590a'],
+  10: ['Managing teams', '#17568b'],
+  11: ['Motivation', '#ab3a33']
+};
+const N = Object.keys(CH).map(Number);
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const wait = ms => new Promise(r => setTimeout(r, calm.matches ? 0 : ms));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const best = n => { try { return +JSON.parse(localStorage.getItem('best-ch' + n)) || 0; } catch { return 0; } };
+const keep = (n, v) => { try { localStorage.setItem('best-ch' + n, JSON.stringify(v)); } catch {} };
+
+/* ---- The figure: 20 people who line up as each chapter's own diagram ---- */
+const rad = d => d * Math.PI / 180;
+const FIG = {
+  7: () => { // globe
+    const R = 39, p = [];
+    for (const [lat, lons] of [[-58, [-38, 38]], [-29, [-68, -34, 0, 34, 68]], [0, [-75, -45, -15, 15, 45, 75]], [29, [-68, -34, 0, 34, 68]], [58, [-38, 38]]])
+      for (const l of lons) p.push([60 + R * Math.cos(rad(lat)) * Math.sin(rad(l)), 45 + R * Math.sin(rad(lat))]);
+    const h = lat => { const w = R * Math.cos(rad(lat)), y = 45 + R * Math.sin(rad(lat)); return `M${60 - w} ${y}H${60 + w}`; };
+    const e = rx => `M60 ${45 - R}A${rx} ${R} 0 0 1 60 ${45 + R}A${rx} ${R} 0 0 1 60 ${45 - R}`;
+    return [p, [e(R), e(R * .56), 'M60 6V84', h(-29), h(0), h(29)]];
+  },
+  8: () => { // organizational chart
+    const a = [[60, 8]], b = [22, 60, 98].map(x => [x, 31]), c = [], d = [], ln = [];
+    const link = (f, t) => { const m = (f[1] + t[1]) / 2; ln.push(`M${f[0]} ${f[1]}V${m}H${t[0]}V${t[1]}`); };
+    b.forEach(t => { link(a[0], t); for (const o of [-10, 10]) { const q = [t[0] + o, 56]; c.push(q); link(t, q); } });
+    c.forEach((t, i) => { for (const o of (i === 2 || i === 3) ? [0] : [-4.8, 4.8]) { const q = [t[0] + o, 81]; d.push(q); link(t, q); } });
+    return [[...a, ...b, ...c, ...d], ln];
+  },
+  9: () => { // selection decision matrix
+    const p = [];
+    for (const y of [25, 65]) for (const x of [35, 85]) for (const [i, j] of [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]) p.push([x + i * 11, y + j * 9.5]);
+    return [p, ['M12 6H108V84H12Z', 'M60 6V84', 'M12 45H108']];
+  },
+  10: () => { // a team in a circle, linked by its social network
+    const p = [...Array(20).keys()].map(i => [60 + 38.5 * Math.sin(rad(i * 18)), 45 - 38.5 * Math.cos(rad(i * 18))]);
+    return [p, p.map((a, i) => { const b = p[(i + 7) % 20]; return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`; })];
+  },
+  11: () => { // Maslow's five levels, filled from the base up
+    const p = [], ln = ['M60 -7L113 87H7Z'];
+    [6, 5, 4, 3, 2].forEach((k, r) => { for (let i = 0; i < k; i++) p.push([60 + (i - (k - 1) / 2) * 13.6, 79 - r * 16.4]); });
+    for (let r = 0; r < 4; r++) { const y = 70.8 - r * 16.4, w = (y + 7) / 94 * 53; ln.push(`M${60 - w} ${y}H${60 + w}`); }
+    return [p, ln];
+  }
+};
+for (const n of N) { const [p, ln] = FIG[n](); FIG[n] = p.map(a => a.map(v => +v.toFixed(2))); $('fig').insertAdjacentHTML('beforeend', `<g class="off" data-g="${n}">${ln.map(d => `<path class="ln" pathLength="1" d="${d}"/>`).join('')}</g>`); }
+$('fig').insertAdjacentHTML('beforeend', FIG[7].map(() => '<g class="dot"><circle r="3.6"/><path d="M-1.2 -1.2L1.2 1.2M1.2 -1.2L-1.2 1.2"/></g>').join(''));
+const dots = [...$('fig').querySelectorAll('.dot')];
+const form = n => {
+  for (const g of $('fig').querySelectorAll('[data-g]')) g.classList.toggle('off', +g.dataset.g !== n);
+  dots.forEach((d, i) => { d.style.transitionDelay = i * 14 + 'ms'; d.style.transform = `translate(${FIG[n][i][0]}px,${FIG[n][i][1]}px)`; });
+};
+const wave = () => { if (!calm.matches) dots.forEach((d, i) => d.firstChild.animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 0' }], { duration: 620, delay: 420 + i * 38, easing: 'ease-in-out', iterations: 2 })); };
+
+/* ---- State ---- */
+let ch = 7, set = [], at = 0, said = [], retry = false, busy = false, streak = 0;
+const item = i => Q[ch][set[i].id];
+const right = i => said[i] === item(i).c;
+const seat = i => Math.floor(i * 20 / set.length); // which of the 20 people stands for question i
+
+const paint = () => {
+  dots.forEach(d => d.setAttribute('class', 'dot rest'));
+  set.forEach((_, i) => dots[seat(i)].setAttribute('class', 'dot ' + (said[i] != null ? (right(i) ? 'ok' : 'no') : i === at && $('app').dataset.view === 'quiz' ? 'now' : 'wait')));
+};
+const view = v => {
+  $('app').dataset.view = v;
+  for (const k of ['home', 'quiz', 'end']) $(k).hidden = k !== v;
+  $('quit').hidden = v !== 'quiz';
+  if (v !== 'quiz') $('foot').classList.remove('open');
+  $(v).scrollTop = 0;
+};
+const enter = (els, x = 0, y = 0) => { if (!calm.matches) els.forEach((el, i) => el.animate([{ opacity: 0, transform: `translate(${x}px,${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, delay: i * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); };
+
+/* ---- Home ---- */
+$('tabs').insertAdjacentHTML('beforeend', N.map(n => `<button role="tab" data-n="${n}" aria-label="Chapter ${n}: ${CH[n][0]}">${n}</button>`).join(''));
+const pick = (n, dir = 0) => {
+  ch = n;
+  document.documentElement.style.setProperty('--field', CH[n][1]);
+  document.querySelector('meta[name=theme-color]').content = CH[n][1];
+  $('title').textContent = CH[n][0];
+  $('best').textContent = best(n) ? `Your best score is ${best(n)}%` : '20 questions from the lecture slides';
+  $('where').textContent = `Management, chapter ${n}`;
+  $('mark').style.transform = `translateX(${N.indexOf(n) * 100}%)`;
+  for (const b of $('tabs').querySelectorAll('button')) { const on = +b.dataset.n === n; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
+  dots.forEach(d => d.setAttribute('class', 'dot'));
+  form(n);
+  if (dir) enter([$('title'), $('best')], dir * 36);
+};
+const move = n => { if (n === ch || !CH[n]) return; const d = Math.sign(n - ch); history.replaceState(null, '', '#ch' + n); pick(n, d); };
+const home = () => { view('home'); pick(ch); enter([$('title'), $('best'), $('go'), $('chap')], 0, 18); $('title').focus({ preventScroll: true }); };
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) move(+b.dataset.n); };
+
+/* ---- Quiz ---- */
+const start = (ids, again = false) => {
+  set = shuffle(ids).map(id => { const x = Q[ch][id]; return { id, o: x.w.length === 1 ? ['True', 'False'] : shuffle([x.c, ...x.w]) }; });
+  at = 0; said = []; retry = again; streak = 0; busy = false;
+  view('quiz'); form(ch); ask();
+};
+const ask = () => {
+  $('where').textContent = `Question ${at + 1} of ${set.length}`;
+  $('q').textContent = item(at).q;
+  $('opts').replaceChildren(...set[at].o.map(t => {
+    const b = document.createElement('button'); b.className = 'o';
+    b.innerHTML = '<span class="t"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path class="y" pathLength="1" d="M7.5 12.5l3 3 6-6.5"/><path class="n" pathLength="1" d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>';
+    b.firstChild.textContent = t; b.dataset.t = t; return b;
+  }));
+  $('quiz').scrollTop = 0;
+  paint(); enter([$('q'), ...$('opts').children], 34);
+  $('q').focus({ preventScroll: true });
+};
+const answer = (b, e) => {
+  if (busy || said[at] != null) return;
+  const x = item(at), ok = b.dataset.t === x.c, r = b.getBoundingClientRect();
+  if (e?.clientX) { b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); }
+  said[at] = b.dataset.t; streak = ok ? streak + 1 : 0;
+  for (const o of $('opts').children) { o.disabled = true; if (o.dataset.t === x.c) { o.classList.add('ok'); o.setAttribute('aria-label', o.dataset.t + ', correct answer'); } }
+  if (!ok) { b.classList.add('no'); if (!calm.matches) b.animate([0, -7, 6, -4, 2, 0].map(v => ({ transform: `translateX(${v}px)` })), { duration: 380 }); }
+  try { navigator.vibrate?.(ok ? 12 : [18, 50, 18]); } catch {}
+  paint();
+  $('fb').className = ok ? '' : 'no';
+  $('verdict').textContent = ok ? (streak > 2 ? `Correct, ${streak} in a row` : 'Correct') : 'Not quite';
+  $('why').hidden = ok; $('why').textContent = ok ? '' : x.e;
+  $('next').textContent = at + 1 < set.length ? 'Next question' : 'See result';
+  $('foot').classList.add('open');
+  $('next').focus({ preventScroll: true });
+  wait(440).then(() => $('opts').querySelector('.ok')?.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }));
+};
+$('opts').onclick = e => { const b = e.target.closest('.o'); if (b) answer(b, e); };
+const next = async () => {
+  if (busy || said[at] == null) return;
+  busy = true; $('foot').classList.remove('open');
+  if (!calm.matches) for (const el of [$('q'), $('opts')]) el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-34px)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+  await wait(170);
+  for (const el of [$('q'), $('opts')]) el.getAnimations().forEach(a => a.cancel());
+  busy = false;
+  if ($('app').dataset.view !== 'quiz') return;
+  if (at + 1 < set.length) { at++; ask(); } else finish();
+};
+$('next').onclick = next;
+
+/* ---- Result ---- */
+const missed = () => set.map((_, i) => i).filter(i => said[i] != null && !right(i));
+const finish = () => {
+  const n = said.length; if (!n) return home();
+  const bad = missed(), ok = n - bad.length, pct = Math.round(ok / n * 100);
+  const record = !retry && n === set.length && pct > best(ch); if (record) keep(ch, pct);
+  view('end'); paint();
+  $('where').textContent = `Management, chapter ${ch}`;
+  $('say').textContent = !bad.length ? 'You got every question right.' : pct >= 80 ? 'Strong result. Go over the few you missed.' : pct >= 60 ? 'Good base. Review the mistakes below, then try them again.' : 'Reread the chapter summary, then try again.';
+  $('redo').hidden = !bad.length; $('redo').textContent = bad.length === 1 ? 'Retry 1 mistake' : `Retry ${bad.length} mistakes`;
+  const box = $('miss'); box.replaceChildren();
+  if (bad.length) {
+    const el = (t, c, s) => { const x = document.createElement(t); if (c) x.className = c; x.textContent = s; return x; };
+    box.append(el('h2', '', 'Your mistakes'));
+    for (const i of bad) {
+      const m = el('div', 'm', ''), dl = document.createElement('dl'), w = el('p', 'ar', item(i).e); w.lang = 'ar';
+      dl.append(el('dt', '', 'You chose'), el('dd', 'r', said[i]), el('dt', '', 'Correct'), el('dd', 'g', item(i).c));
+      m.append(el('p', 'mq', item(i).q), dl, w); box.append(m);
+    }
+  }
+  enter([$('score'), $('say'), $('acts'), box], 0, 22);
+  $('score').setAttribute('aria-label', `${ok} of ${n} correct`);
+  const t0 = performance.now(), D = calm.matches ? 1 : 750;
+  const count = t => { const k = Math.min(1, (t - t0) / D); $('score').textContent = `${Math.round(ok * (1 - (1 - k) ** 3))} of ${n} correct`; if (k < 1) requestAnimationFrame(count); };
+  $('score').textContent = `0 of ${n} correct`; requestAnimationFrame(count);
+  if (!bad.length) wave();
+  $('score').focus({ preventScroll: true });
+};
+const ALL = [...Array(20).keys()];
+$('n10').onclick = () => start(shuffle(ALL).slice(0, 10));
+$('n20').onclick = () => start(ALL);
+$('quit').onclick = finish;
+$('redo').onclick = () => start(missed().map(i => set[i].id), true);
+$('again').onclick = () => start(set.length === 10 ? shuffle(ALL).slice(0, 10) : ALL);
+$('chs').onclick = home;
+
+/* ---- Swipe and keys ---- */
+let sx = null, sy = 0;
+$('app').addEventListener('pointerdown', e => { sx = $('app').dataset.view === 'home' ? e.clientX : null; sy = e.clientY; });
+$('app').addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - sy) * 1.4) move(N[N.indexOf(ch) - Math.sign(dx)]); sx = null; });
+$('stage').style.touchAction = $('home').style.touchAction = 'pan-y';
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const v = $('app').dataset.view;
+  if (v === 'home' && /^Arrow(Left|Right)$/.test(e.key)) { move(N[N.indexOf(ch) + (e.key === 'ArrowRight' ? 1 : -1)]); if (document.activeElement.role === 'tab') $('tabs').querySelector('[aria-selected=true]').focus(); }
+  if (v === 'quiz' && /^[1-4]$/.test(e.key)) { const b = $('opts').children[e.key - 1]; if (b) answer(b); }
+});
+
+const read = () => { const m = /^#ch(7|8|9|10|11)$/.exec(location.hash); return m ? +m[1] : 0; };
+addEventListener('hashchange', () => { const n = read(); if (n) { view('home'); pick(n, 1); } });
+pick(read() || 7); if (!read()) $('where').textContent = 'Management self-test';
 }
 </script>
 </body>
