@@ -26,6 +26,7 @@
   --good-bg:light-dark(#dcf3e9,#12382d);
   --bad:light-dark(#b3322b,#ff978c);
   --bad-bg:light-dark(#fce4e1,#43201f);
+  --btn-edge:light-dark(transparent,rgb(255 255 255/.2));
   --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
   --out:cubic-bezier(.2,.8,.2,1);
   transition:--field .6s var(--out);
@@ -42,8 +43,8 @@ h1:focus,h2:focus{outline:none}
 /* ---- frame: a coloured stage and a panel ---- */
 #app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);transition:grid-template-rows .5s}
 #stage{height:46dvh;position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:calc(env(safe-area-inset-top) + 58px) 20px 6px;transition:height .6s var(--out),padding .6s var(--out);touch-action:pan-y}
-[data-view=quiz] #stage{height:clamp(150px,25dvh,230px);padding-bottom:14px}
-[data-view=end] #stage{height:34dvh;padding-bottom:16px}
+[data-view=quiz] #stage,[data-view=setup] #stage{height:clamp(150px,25dvh,230px);padding-bottom:14px}
+[data-view=end] #stage,[data-view=race] #stage{height:34dvh;padding-bottom:16px}
 #fig{width:100%;height:100%;overflow:visible}
 #fig .ln{fill:none;stroke:#fff;stroke-width:.55;stroke-linecap:round;opacity:.42;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .8s var(--out) .15s,opacity .4s}
 #fig g.off .ln{stroke-dashoffset:1;opacity:0;transition-duration:.25s;transition-delay:0s}
@@ -55,15 +56,21 @@ h1:focus,h2:focus{outline:none}
 .dot.no circle{fill-opacity:0;opacity:.95;transform:scale(.85)}
 .dot.no path{opacity:1}
 .dot.rest circle{opacity:.35;transform:scale(.25)}
+.dot.twin circle{opacity:0;transition-duration:.3s}
+.dot.done circle{transform:scale(1)}
+#fig text{fill:#fff;font:650 6.6px Archivo,PlexArabic,system-ui,sans-serif;text-anchor:middle;opacity:0;transition:opacity .4s var(--out)}
+#fig text.on{opacity:1}
+#fig .pts{font-weight:500;font-size:5.4px}#fig .pts.on{opacity:.85}
+#fig .row{font-size:5.4px;text-anchor:end}
 .dot path{fill:none;stroke:#fff;stroke-width:1;stroke-linecap:round;opacity:0;transition:opacity .2s}
 
 #top{position:absolute;inset:env(safe-area-inset-top) 0 auto;display:flex;align-items:center;justify-content:space-between;height:58px;padding:0 20px;font-size:16px}
-#top strong{font-weight:650}
+#top strong{font-weight:650;font-variant-numeric:tabular-nums}
 #quit{min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 
 #panel{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;isolation:isolate}
 #panel::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--paper);border-radius:22px 22px 0 0;transform:translateY(102%);transition:transform .55s var(--out)}
-[data-view=quiz] #panel::before,[data-view=end] #panel::before{transform:none}
+#app:not([data-view=home]) #panel::before{transform:none}
 .view{overflow-y:auto;overscroll-behavior:contain;padding:0 20px 20px}
 
 /* ---- home ---- */
@@ -74,6 +81,10 @@ h1:focus,h2:focus{outline:none}
 #go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 20px}
 .b{min-height:56px;border-radius:14px;padding:10px 18px;font-weight:680;transition:transform .18s var(--out),opacity .2s}
 .b:active{transform:scale(.965)}
+.b:disabled{opacity:.45;cursor:default;transform:none}
+.b small{display:block;font-size:14px;line-height:1.3;font-weight:500;opacity:.86;margin-top:1px}
+.b.p{background:var(--field);color:#fff;box-shadow:inset 0 0 0 1.5px var(--btn-edge)}
+.b.s{box-shadow:inset 0 0 0 1.5px var(--rule)}
 .b.w{background:#fff;color:#141b2d}
 .b.l{box-shadow:inset 0 0 0 2px rgb(255 255 255/.65)}
 #chap{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
@@ -112,7 +123,72 @@ h1:focus,h2:focus{outline:none}
 #fb.no strong{color:var(--bad)}
 .ar{font:500 17px/1.75 PlexArabic,Archivo,Tahoma,sans-serif;direction:rtl;text-align:right}
 #fb .ar{margin-top:6px}
-#next{width:100%;margin-top:13px;background:var(--field);color:#fff}
+#nav{display:grid;grid-template-columns:1fr;gap:10px;margin-top:13px}
+#fb.race{background:var(--paper);padding-top:0;border-top:1px solid var(--rule)}
+#fb.race #nav{grid-template-columns:auto 1fr}
+#fb.race #verdict,#fb.race #why{display:none}
+#back{min-width:96px}
+#back[hidden]+#next{grid-column:1/-1}
+.o.sel{--fill:color-mix(in srgb,var(--field) 13%,var(--paper))}
+.o.sel::after{border:2px solid light-dark(var(--field),#c3cbdd)}
+.o.sel::before{clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path .5s var(--out)}
+.o.sel svg{stroke:light-dark(var(--field),#c3cbdd)}
+.o.sel .d{transform:scale(1)}
+.o .d{fill:light-dark(var(--field),#c3cbdd);stroke:none;transform:scale(0);transform-origin:12px 12px;transition:transform .3s var(--spring)}
+
+/* ---- practice setup ---- */
+#setup,#race{color:var(--ink);padding-top:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}
+#setup h1,#race h1{font-size:28px;line-height:1.15;font-weight:760;font-stretch:112%;letter-spacing:-.015em}
+#shead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+#all{min-height:44px;font-weight:620;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.c{--c:var(--field);display:grid;grid-template-columns:38px minmax(0,1fr) 26px;align-items:center;gap:8px;width:100%;min-height:48px;text-align:left;border-bottom:1px solid var(--rule);line-height:1.25;transition:opacity .25s;opacity:.72}
+.c[aria-checked=true]{opacity:1}
+.c b{font-size:21px;font-weight:740;font-stretch:112%}
+.c span{font-size:16px}
+.c svg{width:26px;height:26px;fill:none;stroke:var(--rule);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.c rect{transition:fill .25s,stroke .25s}
+.c path{stroke:#fff;stroke-width:2.6;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s var(--out)}
+.c[aria-checked=true] rect{fill:var(--c);stroke:var(--c)}
+.c[aria-checked=true] path{stroke-dashoffset:0}
+#many{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:16px 0 12px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--rule)}
+#many button{position:relative;min-height:48px;font-weight:650;transition:color .25s;font-variant-numeric:tabular-nums}
+#many [aria-checked=true]{color:#fff}
+#many i{position:absolute;left:0;top:0;height:100%;border-radius:14px;background:var(--field);transition:transform .45s var(--out),width .3s var(--out)}
+#begin{width:100%}
+
+/* ---- competition ---- */
+#race>p{margin-top:6px;color:var(--soft)}
+#join{margin:16px 0 26px;display:grid;gap:10px}
+#join label{font-weight:650}
+#nick{display:grid;grid-template-columns:minmax(0,1fr) auto;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--rule)}
+#nick:focus-within{box-shadow:inset 0 0 0 2.5px light-dark(var(--field),#c3cbdd)}
+#who{font:600 17px/1.4 Archivo,PlexArabic,system-ui,sans-serif;color:inherit;background:none;border:0;outline:0;min-height:54px;padding:0 0 0 15px}
+#who::placeholder{color:var(--soft);font-weight:500;opacity:1}
+#dice{padding:0 15px;min-height:54px;font-weight:620;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#note{color:var(--soft);font-size:16px}
+#note.bad{color:var(--bad)}
+#race h2{font-size:22px;line-height:1.2;font-weight:720}
+#race h2+p{color:var(--soft);font-size:16px;margin-top:3px}
+#list{list-style:none;margin:10px 0 0;padding:0;font-variant-numeric:tabular-nums}
+#list li{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto 62px;align-items:center;gap:8px;min-height:50px;border-bottom:1px solid var(--rule)}
+#list .n{font-weight:740;font-stretch:112%}
+#list .w{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list .w bdi{unicode-bidi:isolate}
+#list .p{font-weight:720}
+#list .t{color:var(--soft);text-align:right;font-size:16px}
+#list .me{background:color-mix(in srgb,var(--field) 15%,var(--paper));border-radius:12px;border-color:transparent;margin-inline:-10px;padding-inline:10px}
+#list .gap{border-top:1px dashed var(--soft);margin-top:8px}
+#empty{margin-top:12px;color:var(--soft)}
+#retry{margin-top:12px}
+
+/* ---- result by chapter ---- */
+#stand{margin-top:10px;font-weight:620}
+#stand:empty{display:none}
+#by{margin:0 0 30px;display:grid;gap:11px}
+#by div{display:grid;grid-template-columns:104px minmax(0,1fr) 52px;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+#by u{height:10px;border-radius:5px;background:var(--rule);overflow:hidden;text-decoration:none}
+#by u i{display:block;height:100%;border-radius:5px;background:var(--c);transform-origin:left;transition:transform .9s var(--out) .25s}
+#by em{font-style:normal;font-weight:680;text-align:right}
 
 /* ---- result ---- */
 #end{color:var(--ink);padding-top:22px;padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
@@ -120,8 +196,6 @@ h1:focus,h2:focus{outline:none}
 #say{margin-top:8px;color:var(--soft)}
 #acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 30px}
 #acts .b{flex:1 1 150px}
-#acts .p{background:var(--field);color:#fff}
-#acts .s{box-shadow:inset 0 0 0 1.5px var(--rule)}
 #miss h2{font-size:22px;line-height:1.2;font-weight:720}
 .m{padding:17px 0;border-bottom:1px solid var(--rule)}
 .m:last-child{border:0}
@@ -133,7 +207,7 @@ h1:focus,h2:focus{outline:none}
 /* ---- wide screens: stage left, panel right ---- */
 @media(min-width:900px){
   #app{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}
-  #stage,[data-view=quiz] #stage,[data-view=end] #stage{height:100dvh;padding:80px 5vw 6vh}
+  #stage,#app[data-view] #stage{height:100dvh;padding:80px 5vw 6vh}
   #fig{max-height:560px}
   #top{padding:0 5vw}
   #panel::before{border-radius:0;transform:translateX(102%)}
@@ -147,9 +221,14 @@ h1:focus,h2:focus{outline:none}
   #q{font-size:28px}
   #opts{max-width:600px}
   #fb{padding-inline:5vw;padding-bottom:28px}
-  #next{width:auto;min-width:200px}
+  #nav,#fb.race #nav{max-width:600px}
+  #setup>*,#race>*{max-width:600px}
+  #setup{padding-top:12vh}#race{padding-top:9vh}
+  #setup h1,#race h1{font-size:38px}
+  #by{max-width:600px}
+  #fig text{font-size:5.4px}#fig .pts,#fig .row{font-size:4.6px}
 }
-@media(max-height:680px) and (max-width:899px){#stage{height:38dvh}[data-view=quiz] #stage{height:128px}.o{min-height:50px;padding-block:8px}}
+@media(max-height:680px) and (max-width:899px){#stage{height:38dvh}[data-view=quiz] #stage,[data-view=setup] #stage{height:128px}.o{min-height:50px;padding-block:8px}.c{min-height:45px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -161,13 +240,40 @@ h1:focus,h2:focus{outline:none}
   </div>
   <main id="panel">
     <section id="home" class="view">
-      <div id="name"><h1 id="title" tabindex="-1">Managing in a global environment</h1><p id="best">20 questions from the lecture slides</p></div>
-      <div id="go"><button class="b w" id="n10">Quick 10</button><button class="b l" id="n20">All 20</button></div>
+      <div id="name"><h1 id="title" tabindex="-1">Managing in a global environment</h1><p id="best">40 questions from the lecture slides</p></div>
+      <div id="go"><button class="b w" id="gotrain">Practice<small>At your own pace</small></button><button class="b l" id="gorace">Compete<small id="racehint">40 questions, ranked</small></button></div>
       <div id="chap"><span aria-hidden="true">Chapter</span><div id="tabs" role="tablist" aria-label="Chapters"><span id="mark"></span></div></div>
     </section>
+
+    <section id="setup" class="view" hidden>
+      <div id="shead"><h1 tabindex="-1">Practice</h1><button id="all">Select all</button></div>
+      <div id="chs" role="group" aria-label="Chapters"></div>
+      <div id="many" role="radiogroup" aria-label="Number of questions"><i></i></div>
+      <button class="b p" id="begin">Start</button>
+    </section>
+
+    <section id="race" class="view" hidden>
+      <h1 tabindex="-1">Compete</h1>
+      <p>40 questions, 8 from each chapter. Your best attempt counts, and equal scores go to the faster time.</p>
+      <form id="join" autocomplete="off" novalidate>
+        <div id="who-box" style="display:grid;gap:7px"><label for="who">Your name or a code name</label>
+        <div id="nick"><input id="who" maxlength="16" dir="auto" placeholder="Everyone can see it" spellcheck="false" enterkeyhint="go"><button type="button" id="dice">Suggest one</button></div></div>
+        <button class="b p" id="enter" disabled>Start</button>
+        <p id="note" role="status">You have 3 attempts each week.</p>
+      </form>
+      <h2>This week's ranking</h2><p>Starts fresh every Sunday at midnight, Riyadh time.</p>
+      <ol id="list"></ol><p id="empty" role="status"></p><button class="b s" id="retry" hidden>Try again</button>
+    </section>
+
     <section id="quiz" class="view" hidden><h2 id="q" tabindex="-1"></h2><div id="opts"></div></section>
-    <section id="end" class="view" hidden><h1 id="score" tabindex="-1"></h1><p id="say"></p><div id="acts"><button class="b p" id="redo"></button><button class="b s" id="again">New quiz</button><button class="b s" id="chs">All chapters</button></div><div id="miss"></div></section>
-    <div id="foot"><div><div id="fb"><strong id="verdict" role="status"></strong><p class="ar" id="why" lang="ar"></p><button class="b" id="next">Next question</button></div></div></div>
+
+    <section id="end" class="view" hidden>
+      <h1 id="score" tabindex="-1"></h1><p id="say"></p><p id="stand" role="status"></p>
+      <div id="acts"><button class="b p" id="save" hidden>Save my score</button><button class="b p" id="torank">See the ranking</button><button class="b p" id="redo"></button><button class="b s" id="again">New quiz</button><button class="b s" id="out">Home</button></div>
+      <div id="by"></div><div id="miss"></div>
+    </section>
+
+    <div id="foot"><div><div id="fb"><strong id="verdict" role="status"></strong><p class="ar" id="why" lang="ar"></p><div id="nav"><button class="b s" id="back" hidden>Back</button><button class="b p" id="next">Next question</button></div></div></div></div>
   </main>
 </div>
 <noscript>This quiz needs JavaScript turned on.</noscript>
@@ -181,15 +287,20 @@ const CH = {
   10: ['Managing teams', '#17568b'],
   11: ['Motivation', '#ab3a33']
 };
+const MIX = '#3a4152'; // every chapter together
 const N = Object.keys(CH).map(Number);
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const wait = ms => new Promise(r => setTimeout(r, calm.matches ? 0 : ms));
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const best = n => { try { return +JSON.parse(localStorage.getItem('best-ch' + n)) || 0; } catch { return 0; } };
-const keep = (n, v) => { try { localStorage.setItem('best-ch' + n, JSON.stringify(v)); } catch {} };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const best = n => +load('best-ch' + n, 0) || 0;
+const el = (t, c, s) => { const x = document.createElement(t); if (c) x.className = c; if (s != null) x.textContent = s; return x; };
+const clock = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, z = n => String(n).padStart(2, '0'); return h ? `${h}:${z(m)}:${z(s % 60)}` : `${m}:${z(s % 60)}`; };
 
-/* ---- The figure: 20 people who line up as each chapter's own diagram ---- */
+/* ---- The figure: people who line up as each chapter's own diagram,
+        as an answer sheet for mixed quizzes, and as a podium for the ranking ---- */
 const rad = d => d * Math.PI / 180;
 const FIG = {
   7: () => { // globe
@@ -221,77 +332,170 @@ const FIG = {
     [6, 5, 4, 3, 2].forEach((k, r) => { for (let i = 0; i < k; i++) p.push([60 + (i - (k - 1) / 2) * 13.6, 79 - r * 16.4]); });
     for (let r = 0; r < 4; r++) { const y = 70.8 - r * 16.4, w = (y + 7) / 94 * 53; ln.push(`M${60 - w} ${y}H${60 + w}`); }
     return [p, ln];
+  },
+  sheet: () => { // 40 answers: five chapters by eight
+    const p = [];
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) p.push([60 + (c - 3.5) * 14, 45 + (r - 2) * 18]);
+    return [p, [0, 1, 2, 3, 4].map(r => `M11 ${45 + (r - 2) * 18}H109`)];
+  },
+  podium: () => {
+    const p = [], ln = [];
+    for (const [x, h] of [[60, 5], [23, 3], [97, 2]]) { // first, second, third
+      for (let r = 0; r < h; r++) for (const o of [-5.6, 5.6]) p.push([x + o, 80 - r * 12.4]);
+      ln.push(`M${x - 13} 87V${80 - h * 12.4 + 5}H${x + 13}V87`);
+    }
+    return [p, [...ln, 'M4 87H116']];
   }
 };
-for (const n of N) { const [p, ln] = FIG[n](); FIG[n] = p.map(a => a.map(v => +v.toFixed(2))); $('fig').insertAdjacentHTML('beforeend', `<g class="off" data-g="${n}">${ln.map(d => `<path class="ln" pathLength="1" d="${d}"/>`).join('')}</g>`); }
-$('fig').insertAdjacentHTML('beforeend', FIG[7].map(() => '<g class="dot"><circle r="3.6"/><path d="M-1.2 -1.2L1.2 1.2M1.2 -1.2L-1.2 1.2"/></g>').join(''));
-const dots = [...$('fig').querySelectorAll('.dot')];
+for (const n in FIG) { const [p, ln] = FIG[n](); FIG[n] = p.map(a => a.map(v => +v.toFixed(2))); $('fig').insertAdjacentHTML('beforeend', `<g class="off" data-g="${n}">${ln.map(d => `<path class="ln" pathLength="1" d="${d}"/>`).join('')}</g>`); }
+$('fig').insertAdjacentHTML('beforeend', FIG.sheet.map(() => '<g class="dot"><circle r="3.6"/><path d="M-1.2 -1.2L1.2 1.2M1.2 -1.2L-1.2 1.2"/></g>').join('')
+  + N.map((n, r) => `<text class="row" x="3" y="${46.9 + (r - 2) * 18}">${n}</text>`).join('')
+  + [[60, 12.5], [23, 37.3], [97, 49.7]].map(([x, y]) => `<text class="nm" x="${x}" y="${y}"></text><text class="pts" x="${x}" y="${y + 7}"></text>`).join(''));
+const dots = [...$('fig').querySelectorAll('.dot')], rows = $('fig').querySelectorAll('.row'), nms = $('fig').querySelectorAll('.nm'), pts = $('fig').querySelectorAll('.pts');
+let shape = 7;
 const form = n => {
-  for (const g of $('fig').querySelectorAll('[data-g]')) g.classList.toggle('off', +g.dataset.g !== n);
-  dots.forEach((d, i) => { d.style.transitionDelay = i * 14 + 'ms'; d.style.transform = `translate(${FIG[n][i][0]}px,${FIG[n][i][1]}px)`; });
+  shape = n;
+  for (const g of $('fig').querySelectorAll('[data-g]')) g.classList.toggle('off', g.dataset.g !== String(n));
+  const F = FIG[n];
+  dots.forEach((d, i) => { const a = F[i % F.length]; d.style.transitionDelay = i % 20 * 14 + 'ms'; d.style.transform = `translate(${a[0]}px,${a[1]}px)`; });
+  rows.forEach(t => t.classList.remove('on'));
+  if (n !== 'podium') for (const t of [...nms, ...pts]) t.classList.remove('on');
 };
-const wave = () => { if (!calm.matches) dots.forEach((d, i) => d.firstChild.animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 0' }], { duration: 620, delay: 420 + i * 38, easing: 'ease-in-out', iterations: 2 })); };
+const solid = () => dots.forEach((d, i) => d.setAttribute('class', 'dot' + (i >= FIG[shape].length ? ' twin' : '')));
+const wave = () => { if (!calm.matches) dots.forEach((d, i) => d.firstChild.animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 0' }], { duration: 620, delay: 420 + i % 20 * 38, easing: 'ease-in-out', iterations: 2 })); };
+const ground = c => { document.documentElement.style.setProperty('--field', c); document.querySelector('meta[name=theme-color]').content = c; };
 
-/* ---- State ---- */
-let ch = 7, set = [], at = 0, said = [], retry = false, busy = false, streak = 0;
-const item = i => Q[ch][set[i].id];
+/* ---- State. A set is a list of {n: chapter, id, o: options in order} ---- */
+let ch = 7, set = [], at = 0, said = [], run = null, retry = false, busy = false, streak = 0, tick = 0;
+const now = () => $('app').dataset.view;
+const item = i => Q[set[i].n][set[i].id];
 const right = i => said[i] === item(i).c;
-const seat = i => Math.floor(i * 20 / set.length); // which of the 20 people stands for question i
+const chapters = () => N.filter(n => set.some(x => x.n === n));
+const make = (n, id) => { const x = Q[n][id]; return { n, id, o: x.w.length === 1 ? ['True', 'False'] : shuffle([x.c, ...x.w]) }; };
+const seenKey = x => x.n + '-' + x.id;
+// Draws k questions from a chapter, the ones this person has met least first
+const draw = (n, k) => { const s = load('seen', {}); return shuffle(Q[n].map((_, id) => ({ n, id }))).sort((a, b) => (s[seenKey(a)] || 0) - (s[seenKey(b)] || 0)).slice(0, k); };
+const deal = (list, total) => { // an even share for each chapter
+  const extra = shuffle(list).slice(0, total % list.length);
+  return shuffle(list.flatMap(n => draw(n, Math.floor(total / list.length) + (extra.includes(n) ? 1 : 0)))).map(x => make(x.n, x.id));
+};
 
-const paint = () => {
-  dots.forEach(d => d.setAttribute('class', 'dot rest'));
-  set.forEach((_, i) => dots[seat(i)].setAttribute('class', 'dot ' + (said[i] != null ? (right(i) ? 'ok' : 'no') : i === at && $('app').dataset.view === 'quiz' ? 'now' : 'wait')));
+let seats = [];
+const arrange = () => {
+  const small = chapters().length === 1 && set.length <= 20 && !run, D = small ? 20 : 40;
+  if (run) { const c = {}; seats = set.map(x => N.indexOf(x.n) * 8 + (c[x.n] = (c[x.n] ?? -1) + 1)); }
+  else seats = set.map((_, i) => Math.floor(i * D / Math.max(set.length, small ? 1 : 10)));
+  form(small ? set[0].n : 'sheet');
+};
+const paint = open => {
+  const quiz = now() === 'quiz', st = dots.map((_, i) => i >= FIG[shape].length ? 'twin' : 'rest'), g = {};
+  seats.forEach((s, i) => (g[s] ??= []).push(i));
+  for (const s in g) {
+    const a = g[s];
+    st[s] = quiz && a.includes(at) && (run || said[at] == null) ? 'now' : run && quiz ? (said[a[0]] != null ? 'done' : 'wait')
+      : a.some(i => said[i] != null && !right(i)) ? 'no' : a.every(i => said[i] != null) ? 'ok' : 'wait';
+  }
+  dots.forEach((d, i) => d.setAttribute('class', 'dot ' + st[i]));
 };
 const view = v => {
+  const was = now();
   $('app').dataset.view = v;
-  for (const k of ['home', 'quiz', 'end']) $(k).hidden = k !== v;
-  $('quit').hidden = v !== 'quiz';
-  if (v !== 'quiz') $('foot').classList.remove('open');
+  for (const k of ['home', 'setup', 'race', 'quiz', 'end']) $(k).hidden = k !== v;
+  $('quit').hidden = v === 'home' || v === 'end';
+  $('quit').textContent = v !== 'quiz' ? 'Close' : run ? 'Leave' : 'End quiz';
+  $('foot').classList.toggle('open', false);
+  clearInterval(tick); if (v !== 'race') hush();
   $(v).scrollTop = 0;
+  if (was === 'home' && v !== 'home' && !history.state?.inside) history.pushState({ inside: 1 }, '');
 };
-const enter = (els, x = 0, y = 0) => { if (!calm.matches) els.forEach((el, i) => el.animate([{ opacity: 0, transform: `translate(${x}px,${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, delay: i * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); };
+const enter = (els, x = 0, y = 0) => { if (!calm.matches) els.forEach((e, i) => e.animate([{ opacity: 0, transform: `translate(${x}px,${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, delay: i * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); };
 
 /* ---- Home ---- */
 $('tabs').insertAdjacentHTML('beforeend', N.map(n => `<button role="tab" data-n="${n}" aria-label="Chapter ${n}: ${CH[n][0]}">${n}</button>`).join(''));
 const pick = (n, dir = 0) => {
-  ch = n;
-  document.documentElement.style.setProperty('--field', CH[n][1]);
-  document.querySelector('meta[name=theme-color]').content = CH[n][1];
+  ch = n; ground(CH[n][1]);
   $('title').textContent = CH[n][0];
-  $('best').textContent = best(n) ? `Your best score is ${best(n)}%` : '20 questions from the lecture slides';
+  $('best').textContent = best(n) ? `Your best score is ${best(n)}%` : `${Q[n].length} questions from the lecture slides`;
   $('where').textContent = `Management, chapter ${n}`;
   $('mark').style.transform = `translateX(${N.indexOf(n) * 100}%)`;
   for (const b of $('tabs').querySelectorAll('button')) { const on = +b.dataset.n === n; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
-  dots.forEach(d => d.setAttribute('class', 'dot'));
-  form(n);
+  form(n); solid();
   if (dir) enter([$('title'), $('best')], dir * 36);
 };
-const move = n => { if (n === ch || !CH[n]) return; const d = Math.sign(n - ch); history.replaceState(null, '', '#ch' + n); pick(n, d); };
-const home = () => { view('home'); pick(ch); enter([$('title'), $('best'), $('go'), $('chap')], 0, 18); $('title').focus({ preventScroll: true }); };
+const move = n => { if (n === ch || !CH[n]) return; const d = Math.sign(n - ch); history.replaceState(history.state, '', '#ch' + n); pick(n, d); };
+const toHome = () => {
+  run = null; view('home'); pick(ch);
+  const r = saved(); $('racehint').textContent = r && !r.done ? `Continue at question ${r.at + 1}` : '40 questions, ranked';
+  enter([$('title'), $('best'), $('go'), $('chap')], 0, 18); $('title').focus({ preventScroll: true });
+};
+const home = () => history.state?.inside ? history.back() : toHome();
+addEventListener('popstate', () => {
+  const v = now(); if (v === 'home') return;
+  if (v === 'quiz' && !run && said.length) { history.pushState({ inside: 1 }, ''); finish(); } else toHome();
+});
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) move(+b.dataset.n); };
 
-/* ---- Quiz ---- */
-const start = (ids, again = false) => {
-  set = shuffle(ids).map(id => { const x = Q[ch][id]; return { id, o: x.w.length === 1 ? ['True', 'False'] : shuffle([x.c, ...x.w]) }; });
-  at = 0; said = []; retry = again; streak = 0; busy = false;
-  view('quiz'); form(ch); ask();
+/* ---- Practice setup ---- */
+let chosen = [7], count = 10;
+$('chs').innerHTML = N.map(n => `<button class="c" role="checkbox" data-n="${n}" style="--c:${CH[n][1]}"><b>${n}</b><span>${CH[n][0]}</span><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="2" width="22" height="22" rx="7"/><path pathLength="1" d="M8 13.5l3.6 3.6L18.5 9.5"/></svg></button>`).join('');
+const pool = () => chosen.reduce((s, n) => s + Q[n].length, 0);
+const showSetup = () => {
+  const one = chosen.length === 1, all = chosen.length === N.length;
+  for (const b of $('chs').children) b.setAttribute('aria-checked', chosen.includes(+b.dataset.n));
+  $('all').textContent = all ? `Only chapter ${ch}` : 'Select all';
+  $('where').textContent = one ? `Chapter ${chosen[0]}` : all ? 'All chapters' : `${chosen.length} chapters`;
+  ground(one ? CH[chosen[0]][1] : MIX); form(one ? chosen[0] : 'sheet'); solid();
+  const opt = [10, 20, 40, pool()].filter((k, i, a) => a.indexOf(k) === i); if (!opt.includes(count)) count = opt.at(-1);
+  if ($('many').dataset.k !== opt.join()) {
+    $('many').dataset.k = opt.join(); $('many').querySelectorAll('button').forEach(b => b.remove());
+    for (const k of opt) { const b = el('button', '', k === pool() ? `All ${k}` : k); b.setAttribute('role', 'radio'); b.dataset.k = k; $('many').append(b); }
+  }
+  const i = opt.indexOf(count), bar = $('many').firstElementChild;
+  bar.style.width = 100 / opt.length + '%'; bar.style.transform = `translateX(${i * 100}%)`;
+  $('many').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-checked', i === j));
+  $('begin').textContent = `Start ${count} questions`;
 };
-const ask = () => {
-  $('where').textContent = `Question ${at + 1} of ${set.length}`;
+$('gotrain').onclick = () => { chosen = [ch]; view('setup'); showSetup(); $('setup').querySelector('h1').focus({ preventScroll: true }); };
+$('chs').onclick = e => {
+  const b = e.target.closest('.c'); if (!b) return; const n = +b.dataset.n;
+  if (!chosen.includes(n)) chosen = N.filter(x => x === n || chosen.includes(x));
+  else if (chosen.length > 1) chosen = chosen.filter(x => x !== n);
+  else return calm.matches || b.animate([0, -5, 4, 0].map(v => ({ transform: `translateX(${v}px)` })), { duration: 260 });
+  showSetup();
+};
+$('all').onclick = () => { chosen = chosen.length === N.length ? [ch] : [...N]; showSetup(); };
+$('many').onclick = e => { const b = e.target.closest('button'); if (b) { count = +b.dataset.k; showSetup(); } };
+$('begin').onclick = () => start(deal(chosen, count));
+
+/* ---- Quiz ---- */
+const start = (list, again = false) => { run = null; set = list; at = 0; said = []; retry = again; streak = 0; busy = false; view('quiz'); arrange(); ask(); };
+const label = () => { $('where').textContent = `Question ${at + 1} of ${set.length}` + (run ? `, ${clock(Date.now() - run.t0)}` : ''); };
+const ask = (dir = 1) => {
+  const n = set[at].n;
+  ground(run || chapters().length > 1 && !CH[n] ? MIX : CH[n][1]); label();
   $('q').textContent = item(at).q;
   $('opts').replaceChildren(...set[at].o.map(t => {
-    const b = document.createElement('button'); b.className = 'o';
-    b.innerHTML = '<span class="t"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path class="y" pathLength="1" d="M7.5 12.5l3 3 6-6.5"/><path class="n" pathLength="1" d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>';
+    const b = el('button', 'o');
+    b.innerHTML = '<span class="t"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="d" cx="12" cy="12" r="5.5"/><path class="y" pathLength="1" d="M7.5 12.5l3 3 6-6.5"/><path class="n" pathLength="1" d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>';
     b.firstChild.textContent = t; b.dataset.t = t; return b;
   }));
   $('quiz').scrollTop = 0;
-  paint(); enter([$('q'), ...$('opts').children], 34);
+  if (run) {
+    $('fb').className = 'race'; $('back').hidden = !at; $('foot').classList.add('open');
+    mark(); $('next').textContent = at + 1 < set.length ? 'Next question' : 'Finish';
+  } else $('back').hidden = true;
+  paint(); enter([$('q'), ...$('opts').children], 34 * dir);
   $('q').focus({ preventScroll: true });
 };
+const spot = (b, e) => { const r = b.getBoundingClientRect(); if (e?.clientX) { b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); } };
+// Competition: an answer is only marked, and can be changed until the end
+const mark = () => { for (const o of $('opts').children) { const on = o.dataset.t === said[at]; o.classList.toggle('sel', on); o.setAttribute('aria-pressed', on); } $('next').disabled = said[at] == null; };
+const met = x => { const s = load('seen', {}); s[seenKey(x)] = (s[seenKey(x)] || 0) + 1; keep('seen', s); };
 const answer = (b, e) => {
-  if (busy || said[at] != null) return;
-  const x = item(at), ok = b.dataset.t === x.c, r = b.getBoundingClientRect();
-  if (e?.clientX) { b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); }
+  if (busy) return;
+  if (run) { spot(b, e); if (said[at] == null) met(set[at]); said[at] = b.dataset.t; mark(); store(); try { navigator.vibrate?.(8); } catch {} return; }
+  if (said[at] != null) return;
+  const x = item(at), ok = b.dataset.t === x.c; spot(b, e); met(set[at]);
   said[at] = b.dataset.t; streak = ok ? streak + 1 : 0;
   for (const o of $('opts').children) { o.disabled = true; if (o.dataset.t === x.c) { o.classList.add('ok'); o.setAttribute('aria-label', o.dataset.t + ', correct answer'); } }
   if (!ok) { b.classList.add('no'); if (!calm.matches) b.animate([0, -7, 6, -4, 2, 0].map(v => ({ transform: `translateX(${v}px)` })), { duration: 380 }); }
@@ -300,75 +504,187 @@ const answer = (b, e) => {
   $('fb').className = ok ? '' : 'no';
   $('verdict').textContent = ok ? (streak > 2 ? `Correct, ${streak} in a row` : 'Correct') : 'Not quite';
   $('why').hidden = ok; $('why').textContent = ok ? '' : x.e;
-  $('next').textContent = at + 1 < set.length ? 'Next question' : 'See result';
+  $('next').disabled = false; $('next').textContent = at + 1 < set.length ? 'Next question' : 'See result';
   $('foot').classList.add('open');
   $('next').focus({ preventScroll: true });
   wait(440).then(() => $('opts').querySelector('.ok')?.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }));
 };
 $('opts').onclick = e => { const b = e.target.closest('.o'); if (b) answer(b, e); };
-const next = async () => {
-  if (busy || said[at] == null) return;
-  busy = true; $('foot').classList.remove('open');
-  if (!calm.matches) for (const el of [$('q'), $('opts')]) el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-34px)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+const step = async d => {
+  if (busy || d > 0 && said[at] == null || at + d < 0) return;
+  busy = true; if (!run) $('foot').classList.remove('open');
+  if (!calm.matches) for (const x of [$('q'), $('opts')]) x.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-34 * d}px)` }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
   await wait(170);
-  for (const el of [$('q'), $('opts')]) el.getAnimations().forEach(a => a.cancel());
+  for (const x of [$('q'), $('opts')]) x.getAnimations().forEach(a => a.cancel());
   busy = false;
-  if ($('app').dataset.view !== 'quiz') return;
-  if (at + 1 < set.length) { at++; ask(); } else finish();
+  if (now() !== 'quiz') return;
+  if (at + d < set.length) { at += d; if (run) store(); ask(d); } else finish();
 };
-$('next').onclick = next;
+$('next').onclick = () => step(1);
+$('back').onclick = () => step(-1);
+$('quit').onclick = () => now() === 'quiz' && !run && said.length ? finish() : home();
 
 /* ---- Result ---- */
 const missed = () => set.map((_, i) => i).filter(i => said[i] != null && !right(i));
 const finish = () => {
-  const n = said.length; if (!n) return home();
-  const bad = missed(), ok = n - bad.length, pct = Math.round(ok / n * 100);
-  const record = !retry && n === set.length && pct > best(ch); if (record) keep(ch, pct);
-  view('end'); paint();
-  $('where').textContent = `Management, chapter ${ch}`;
-  $('say').textContent = !bad.length ? 'You got every question right.' : pct >= 80 ? 'Strong result. Go over the few you missed.' : pct >= 60 ? 'Good base. Review the mistakes below, then try them again.' : 'Reread the chapter summary, then try again.';
-  $('redo').hidden = !bad.length; $('redo').textContent = bad.length === 1 ? 'Retry 1 mistake' : `Retry ${bad.length} mistakes`;
+  const n = said.length, bad = missed(), ok = n - bad.length, pct = Math.round(ok / n * 100), list = chapters();
+  if (run) { run.done = { score: ok, ms: Math.min(9999999, Math.max(40000, Date.now() - run.t0)) }; store(); }
+  else if (!retry && n === set.length && n >= 10 && list.length === 1 && pct > best(list[0])) keep('best-ch' + list[0], pct);
+  view('end'); paint(); ground(run || list.length > 1 ? MIX : CH[list[0]][1]);
+  if (run) rows.forEach(t => t.classList.add('on'));
+  $('where').textContent = run ? 'Competition result' : list.length > 1 ? 'Practice result' : `Management, chapter ${list[0]}`;
+  $('say').textContent = (run ? `Finished in ${clock(run.done.ms)}. ` : '') + (!bad.length ? 'You got every question right.' : pct >= 80 ? 'Strong result. Go over the few you missed.' : pct >= 60 ? 'Good base. Review the mistakes below, then try them again.' : 'Reread the chapter summaries, then try again.');
+  $('stand').textContent = ''; $('save').hidden = true; $('torank').hidden = !run; $('again').hidden = !!run;
+  $('redo').hidden = !bad.length; $('redo').className = 'b ' + (run ? 's' : 'p');
+  $('redo').textContent = `${run ? 'Practice' : 'Retry'} ${bad.length === 1 ? '1 mistake' : bad.length + ' mistakes'}`;
+  $('by').replaceChildren(); $('by').hidden = list.length < 2;
+  if (list.length > 1) for (const c of list) {
+    const a = set.map((x, i) => i).filter(i => set[i].n === c && said[i] != null), g = a.filter(right).length; if (!a.length) continue;
+    const d = el('div'), u = el('u'), f = el('i'); d.style.setProperty('--c', CH[c][1]); f.style.transform = 'scaleX(0)'; u.append(f);
+    d.append(el('span', '', `Chapter ${c}`), u, el('em', '', `${g} of ${a.length}`)); $('by').append(d);
+    f.getBoundingClientRect(); f.style.transform = `scaleX(${g / a.length})`;
+  }
   const box = $('miss'); box.replaceChildren();
   if (bad.length) {
-    const el = (t, c, s) => { const x = document.createElement(t); if (c) x.className = c; x.textContent = s; return x; };
     box.append(el('h2', '', 'Your mistakes'));
     for (const i of bad) {
-      const m = el('div', 'm', ''), dl = document.createElement('dl'), w = el('p', 'ar', item(i).e); w.lang = 'ar';
+      const m = el('div', 'm'), dl = el('dl'), w = el('p', 'ar', item(i).e); w.lang = 'ar';
       dl.append(el('dt', '', 'You chose'), el('dd', 'r', said[i]), el('dt', '', 'Correct'), el('dd', 'g', item(i).c));
       m.append(el('p', 'mq', item(i).q), dl, w); box.append(m);
     }
   }
-  enter([$('score'), $('say'), $('acts'), box], 0, 22);
+  enter([$('score'), $('say'), $('acts'), $('by'), box], 0, 22);
   $('score').setAttribute('aria-label', `${ok} of ${n} correct`);
   const t0 = performance.now(), D = calm.matches ? 1 : 750;
-  const count = t => { const k = Math.min(1, (t - t0) / D); $('score').textContent = `${Math.round(ok * (1 - (1 - k) ** 3))} of ${n} correct`; if (k < 1) requestAnimationFrame(count); };
-  $('score').textContent = `0 of ${n} correct`; requestAnimationFrame(count);
+  const run1 = t => { const k = Math.min(1, Math.max(0, (t - t0) / D)); $('score').textContent = `${Math.round(ok * (1 - (1 - k) ** 3))} of ${n} correct`; if (k < 1) requestAnimationFrame(run1); };
+  $('score').textContent = `0 of ${n} correct`; requestAnimationFrame(run1);
   if (!bad.length) wave();
   $('score').focus({ preventScroll: true });
+  if (run) submit();
 };
-const ALL = [...Array(20).keys()];
-$('n10').onclick = () => start(shuffle(ALL).slice(0, 10));
-$('n20').onclick = () => start(ALL);
-$('quit').onclick = finish;
-$('redo').onclick = () => start(missed().map(i => set[i].id), true);
-$('again').onclick = () => start(set.length === 10 ? shuffle(ALL).slice(0, 10) : ALL);
-$('chs').onclick = home;
+$('redo').onclick = () => start(shuffle(missed()).map(i => make(set[i].n, set[i].id)), true);
+$('again').onclick = () => { if (retry) { chosen = chapters(); view('setup'); showSetup(); } else start(deal(chosen, count)); };
+$('out').onclick = home;
+
+/* ---- Competition. Weeks start on Sunday 00:00 in Riyadh ---- */
+const W0 = 248400000, WK = 604800000;
+const week = () => String(Math.floor((Date.now() - W0) / WK));
+const saved = () => { const r = load('run', null); if (!r) return null; if (Date.now() > W0 + (+r.w + 1) * WK + 7000000) { keep('run', null); return null; } return r; };
+const store = () => { run.said = said; run.at = at; keep('run', run); };
+let api = null, uid = null, off = null, board = [], mine = null;
+const hush = () => { off?.(); off = null; };
+const connect = async () => { api ??= await import('./ranking.js'); uid ??= await api.open(); };
+const closed = e => /operation-not-allowed|admin-restricted|configuration-not-found|permission-denied|not-found|failed-precondition|api-key/.test(e?.code || '');
+const trouble = e => { console.warn(e?.code || e); return closed(e) ? 'The ranking is not open yet. You can practice in the meantime.' : 'The ranking could not be reached. Check your connection, then try again.'; };
+
+// Names appear to the whole class, so obvious insults are turned away
+const plain = s => s.toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/[013457@$]/g, c => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's' })[c]).replace(/(.)\1+/g, '$1');
+const RUDE = /fuck|fuk|shit|bitch|nig+[ae]|cunt|porn|penis|pusy|whore|slut|شرموط|قحب|طيز|منيوك|منيك|كسم|كس ام|عاهر|خنيث|ديوث|زاني/;
+const RUDEWORD = /^(ال|يا)?(كس|زب|نيك|كلب|حمار|لوطي|خرا|زق|ass|dick|sex|rape|fag|cock)$/;
+const tidy = s => s.normalize('NFC').replace(/[^\p{L}\p{M}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim();
+const rude = s => { const p = plain(s); return RUDE.test(p) || RUDE.test(p.replace(/[ _.-]/g, '')) || p.split(/[ _.-]/).some(w => RUDEWORD.test(w)); };
+$('dice').onclick = () => {
+  const a = ['Calm', 'Bold', 'Swift', 'Quiet', 'Bright', 'Lucky', 'Brave', 'Clever'], b = ['Falcon', 'Oryx', 'Camel', 'Fox', 'Owl', 'Lynx', 'Hawk', 'Wolf'], r = x => x[Math.floor(Math.random() * x.length)];
+  $('who').value = `${r(a)} ${r(b)} ${10 + Math.floor(Math.random() * 90)}`; note();
+};
+const left = () => 3 - (mine?.tries || 0);
+const note = (t, bad) => {
+  $('note').className = bad ? 'bad' : '';
+  $('note').textContent = t || (saved() && !saved().done ? 'The clock keeps running while you are away.' : left() < 1 ? 'You have used all 3 attempts this week. New ones open on Sunday.' : left() === 3 ? 'You have 3 attempts each week. Mistakes are explained at the end.' : `You have ${left() === 1 ? '1 attempt' : left() + ' attempts'} left this week.`);
+};
+$('who').oninput = () => note();
+const showJoin = () => {
+  const r = saved(), on = r && !r.done;
+  $('who-box').hidden = on || left() < 1; $('enter').hidden = !on && left() < 1;
+  $('enter').textContent = on ? `Continue at question ${r.at + 1}` : mine ? `Start attempt ${mine.tries + 1} of 3` : 'Start';
+  $('enter').disabled = !on && !uid; note();
+};
+const row = (r, i, gap) => {
+  const li = el('li', (r.id === uid ? 'me' : '') + (gap ? ' gap' : '')), w = el('span', 'w'), b = el('bdi', '', r.name); w.append(b); if (r.id === uid) w.append(' (you)');
+  li.append(el('span', 'n', i), w, el('span', 'p', r.score), el('span', 't', clock(r.ms))); li.dataset.id = r.id;
+  li.setAttribute('aria-label', `${i}. ${r.name}, ${r.score} of 40, time ${clock(r.ms)}`); return li;
+};
+let first = true;
+const showBoard = async () => {
+  const old = new Map([...$('list').children].map(l => [l.dataset.id, l.getBoundingClientRect().top]));
+  $('list').replaceChildren(...board.map((r, i) => row(r, i + 1)));
+  // Rows glide to their new place when the ranking changes
+  if (!calm.matches && !first) for (const l of $('list').children) { const d = (old.get(l.dataset.id) ?? l.getBoundingClientRect().top + 30) - l.getBoundingClientRect().top; if (d) l.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  if (first) enter([...$('list').children].slice(0, 12), 0, 16);
+  first = false;
+  $('empty').textContent = board.length ? '' : 'No results yet this week. The first finished attempt takes first place.';
+  [0, 1, 2].forEach(i => {
+    const r = board[i], s = r ? [...r.name] : [];
+    nms[i].textContent = '\u2068' + (s.length > 10 ? s.slice(0, 9).join('').trim() + '…' : s.join('')) + '\u2069'; pts[i].textContent = r ? r.score + ' of 40' : '';
+    nms[i].classList.toggle('on', !!r); pts[i].classList.toggle('on', !!r);
+  });
+  if (mine?.rank > 0 && board.length === 30 && !board.some(r => r.id === uid)) {
+    try { const [p] = await api.place(week(), mine.rank); if (now() === 'race' && !$('list').querySelector('.me')) $('list').append(row({ ...mine, id: uid }, p, true)); } catch {}
+  }
+};
+const openRace = async () => {
+  run = null; view('race'); ground(MIX); form('podium'); solid(); $('where').textContent = 'Weekly competition';
+  $('who').value ||= load('nick', ''); board = []; first = true; mine = null; $('list').replaceChildren(); $('retry').hidden = true; $('empty').textContent = 'Loading the ranking…'; showJoin();
+  $('race').querySelector('h1').focus({ preventScroll: true });
+  try {
+    await connect();
+    const r = saved(); if (r?.done) { try { await api.finish(r.w, r.done.score, r.done.ms); } catch (e) { if (!closed(e) && e?.code !== 'gone') throw e; } keep('run', null); }
+    mine = await api.mine(week());
+    if (now() !== 'race') return;
+    showJoin(); hush();
+    off = api.watch(week(), l => { board = l; const m = l.find(x => x.id === uid); if (m) mine = m; showBoard(); }, fail);
+  } catch (e) { fail(e); }
+};
+const fail = e => { if (now() !== 'race') return; hush(); $('empty').textContent = trouble(e); $('retry').hidden = false; };
+$('gorace').onclick = openRace; $('retry').onclick = openRace;
+$('torank').onclick = openRace;
+const resume = r => { run = r; set = r.set; said = r.said; at = r.at; busy = false; view('quiz'); arrange(); ask(); tick = setInterval(label, 1000); };
+$('join').onsubmit = async e => {
+  e.preventDefault();
+  const r = saved(); if (r && !r.done) return resume(r);
+  if (!uid || $('enter').disabled) return;
+  const name = tidy($('who').value); $('who').value = name;
+  if ([...name].length < 2) { note('Write a name of at least 2 letters.', true); return $('who').focus(); }
+  if (rude(name)) { note('Choose a different name. The whole class can see it.', true); return $('who').focus(); }
+  keep('nick', name); $('enter').disabled = true; $('enter').textContent = 'Starting…';
+  try {
+    const w = week(); await api.begin(w, name);
+    const fresh = { w, name, t0: Date.now(), set: deal(N, 40), said: [], at: 0 }; keep('run', fresh); resume(fresh);
+  } catch (x) { if (x?.code === 'used') { mine = { ...mine, tries: 3 }; showJoin(); } else { showJoin(); note(trouble(x), true); } }
+};
+const submit = async () => {
+  const r = run; $('save').hidden = true; $('stand').textContent = 'Saving your score…';
+  try {
+    await connect();
+    const early = r.done.ms - (Date.now() - r.t0); if (early > 0) await new Promise(k => setTimeout(k, early));
+    const s = await api.finish(r.w, r.done.score, r.done.ms); keep('run', null);
+    let t = s.better ? 'Your score is saved.' : `Your best this week is still ${s.score} of 40.`;
+    try { const [p, all] = await api.place(r.w, s.rank); t += ` You are number ${p} of ${all} this week.`; } catch {}
+    if (now() === 'end' && run === r) { $('stand').textContent = t; enter([$('stand')], 0, 10); }
+  } catch (e) {
+    const gone = closed(e) || e?.code === 'gone'; if (gone) keep('run', null);
+    if (now() === 'end' && run === r) { $('stand').textContent = gone ? 'This attempt could not be added to the ranking.' : 'Your score is not saved yet. Check your connection.'; $('save').hidden = gone; }
+  }
+};
+$('save').onclick = submit;
 
 /* ---- Swipe and keys ---- */
 let sx = null, sy = 0;
-$('app').addEventListener('pointerdown', e => { sx = $('app').dataset.view === 'home' ? e.clientX : null; sy = e.clientY; });
+$('app').addEventListener('pointerdown', e => { sx = now() === 'home' ? e.clientX : null; sy = e.clientY; });
 $('app').addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - sy) * 1.4) move(N[N.indexOf(ch) - Math.sign(dx)]); sx = null; });
 $('stage').style.touchAction = $('home').style.touchAction = 'pan-y';
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const v = $('app').dataset.view;
+  const v = now();
   if (v === 'home' && /^Arrow(Left|Right)$/.test(e.key)) { move(N[N.indexOf(ch) + (e.key === 'ArrowRight' ? 1 : -1)]); if (document.activeElement.role === 'tab') $('tabs').querySelector('[aria-selected=true]').focus(); }
   if (v === 'quiz' && /^[1-4]$/.test(e.key)) { const b = $('opts').children[e.key - 1]; if (b) answer(b); }
 });
 
 const read = () => { const m = /^#ch(7|8|9|10|11)$/.exec(location.hash); return m ? +m[1] : 0; };
-addEventListener('hashchange', () => { const n = read(); if (n) { view('home'); pick(n, 1); } });
-pick(read() || 7); if (!read()) $('where').textContent = 'Management self-test';
+addEventListener('hashchange', () => { const n = read(); if (n && n !== ch) { ch = n; toHome(); } });
+if (history.state?.inside) history.replaceState(null, '');
+ch = read() || 7; pick(ch); if (!read()) $('where').textContent = 'Management self-test';
+{ const r = saved(); if (r && !r.done) $('racehint').textContent = `Continue at question ${r.at + 1}`; }
 }
 </script>
 </body>
