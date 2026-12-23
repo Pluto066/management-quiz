@@ -176,7 +176,7 @@ h1:focus,h2:focus{outline:none}
 #list .w bdi{unicode-bidi:isolate}
 #list .p{font-weight:720}
 #list .t{color:var(--soft);text-align:right;font-size:16px}
-#list .me{background:color-mix(in srgb,var(--field) 15%,var(--paper));border-radius:12px;border-color:transparent;margin-inline:-10px;padding-inline:10px}
+#list .me{background:light-dark(color-mix(in srgb,var(--field) 15%,var(--paper)),#2b3446);border-radius:12px;border-color:transparent;margin-inline:-10px;padding-inline:10px}
 #list .gap{border-top:1px dashed var(--soft);margin-top:8px}
 #empty{margin-top:12px;color:var(--soft)}
 #retry{margin-top:12px}
@@ -632,7 +632,7 @@ const openRace = async () => {
     mine = await api.mine(week());
     if (now() !== 'race') return;
     showJoin(); hush();
-    off = api.watch(week(), l => { board = l; const m = l.find(x => x.id === uid); if (m) mine = m; showBoard(); }, fail);
+    off = api.watch(week(), l => { board = l.map(r => ({ ...r, name: r.name || 'Name removed' })); const m = l.find(x => x.id === uid); if (m) mine = m; showBoard(); }, fail);
   } catch (e) { fail(e); }
 };
 const fail = e => { if (now() !== 'race') return; hush(); $('empty').textContent = trouble(e); $('retry').hidden = false; };
