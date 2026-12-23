@@ -136,6 +136,15 @@ h1:focus,h2:focus{outline:none}
 .o.sel .d{transform:scale(1)}
 .o .d{fill:light-dark(var(--field),#c3cbdd);stroke:none;transform:scale(0);transform-origin:12px 12px;transition:transform .3s var(--spring)}
 
+/* ---- pull to refresh ---- */
+#pull{--d:0px;--k:0;position:fixed;z-index:9;top:calc(env(safe-area-inset-top) - 46px);left:50%;width:42px;height:42px;margin-left:-21px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgb(0 0 0/.3);transform:translateY(var(--d));pointer-events:none;visibility:hidden}
+#pull[style]{visibility:visible}
+#pull svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:calc(.35 + .65*var(--k));transform:rotate(calc(var(--k)*270deg))}
+#pull.back{transition:transform .3s var(--out),visibility 0s .3s;visibility:hidden}
+#pull.busy{transition:transform .2s var(--out)}
+#pull.busy svg{animation:turn .8s linear infinite}
+@keyframes turn{from{transform:rotate(270deg)}to{transform:rotate(630deg)}}
+
 /* ---- practice setup ---- */
 #setup,#race{color:var(--ink);padding-top:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}
 #setup h1,#race h1{font-size:28px;line-height:1.15;font-weight:760;font-stretch:112%;letter-spacing:-.015em}
@@ -238,6 +247,7 @@ h1:focus,h2:focus{outline:none}
     <div id="top"><strong id="where">Management self-test</strong><button id="quit" hidden>End quiz</button></div>
     <svg id="fig" viewBox="0 0 120 90" aria-hidden="true"></svg>
   </div>
+  <div id="pull" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path class="tip" d="M19.8 3.2v4.4h-4.4"/></svg></div>
   <main id="panel">
     <section id="home" class="view">
       <div id="name"><h1 id="title" tabindex="-1">Managing in a global environment</h1><p id="best">40 questions from the lecture slides</p></div>
@@ -573,7 +583,7 @@ const saved = () => { const r = load('run', null); if (!r) return null; if (Date
 const store = () => { run.said = said; run.at = at; keep('run', run); };
 let api = null, uid = null, off = null, board = [], mine = null;
 const hush = () => { off?.(); off = null; };
-const connect = async () => { api ??= await import('./ranking.js?v=2'); uid ??= await api.open(); };
+const connect = async () => { api ??= await import('./ranking.js?v=3'); uid ??= await api.open(); };
 const closed = e => /operation-not-allowed|admin-restricted|configuration-not-found|permission-denied|not-found|failed-precondition|api-key/.test(e?.code || '');
 const trouble = e => { console.warn(e?.code || e); return closed(e) ? 'The ranking is not open yet. You can practice in the meantime.' : 'The ranking could not be reached. Check your connection, then try again.'; };
 
@@ -622,19 +632,26 @@ const showBoard = async () => {
     try { const [p] = await api.place(today(), mine.rank); if (now() === 'race' && !$('list').querySelector('.me')) $('list').append(row({ ...mine, id: uid }, p, true)); } catch {}
   }
 };
-const openRace = async () => {
+let shown = '';
+const openRace = () => {
   run = null; view('race'); ground(MIX); form('podium'); solid(); $('where').textContent = 'Daily competition';
-  $('who').value ||= load('nick', ''); board = []; first = true; mine = null; $('list').replaceChildren(); $('retry').hidden = true; $('empty').textContent = 'Loading the ranking…'; showJoin();
+  $('who').value ||= load('nick', ''); board = []; first = true; mine = null; $('list').replaceChildren(); $('empty').textContent = 'Loading the ranking…'; showJoin();
   $('race').querySelector('h1').focus({ preventScroll: true });
+  return refresh();
+};
+// Asks the server again and leaves what is on screen in place until the answer comes
+const refresh = async () => {
+  $('retry').hidden = true;
   try {
     await connect();
     const r = saved(); if (r?.done) { try { await api.finish(r.w, r.done.score, r.done.ms); } catch (e) { if (!closed(e) && e?.code !== 'gone') throw e; } keep('run', null); }
     mine = await api.mine(today());
     if (now() !== 'race') return;
-    showJoin(); hush();
-    off = api.watch(today(), l => { board = l.map(r => ({ ...r, name: r.name || 'Name removed' })); const m = l.find(x => x.id === uid); if (m) mine = m; showBoard(); }, fail);
+    showJoin(); hush(); shown = today();
+    await new Promise((yes, no) => { off = api.watch(shown, l => { yes(); board = l.map(r => ({ ...r, name: r.name || 'Name removed' })); const m = l.find(x => x.id === uid); if (m) mine = m; showBoard(); }, e => { no(e); fail(e); }); });
   } catch (e) { fail(e); }
 };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && now() === 'race' && shown && shown !== today()) openRace(); });
 const fail = e => { if (now() !== 'race') return; hush(); $('empty').textContent = trouble(e); $('retry').hidden = false; };
 $('gorace').onclick = openRace; $('retry').onclick = openRace;
 $('torank').onclick = openRace;
@@ -667,6 +684,30 @@ const submit = async () => {
   }
 };
 $('save').onclick = submit;
+
+/* ---- Pull down to refresh: the ranking in place, or the whole page from home. Off during a quiz, so no answer is lost ---- */
+let py = null, px = 0, drag = 0, pulling = false;
+const tug = (d, how) => { const p = $('pull'); p.className = how || ''; p.style.setProperty('--d', d + 'px'); p.style.setProperty('--k', Math.min(1, d / 64)); };
+$('app').addEventListener('touchstart', e => {
+  const v = now(); drag = 0;
+  py = !pulling && e.touches.length === 1 && (v === 'home' || v === 'race') && (e.target.closest('#stage') || $(v).scrollTop <= 0) ? e.touches[0].clientY : null; px = e.touches[0].clientX;
+}, { passive: true });
+$('app').addEventListener('touchmove', e => {
+  if (py == null) return;
+  const dy = e.touches[0].clientY - py, dx = Math.abs(e.touches[0].clientX - px);
+  if (!drag && (dy < 0 || dx > dy || !e.cancelable)) { if (Math.max(Math.abs(dy), dx) > 3) py = null; return; }
+  if (e.cancelable) e.preventDefault();
+  drag = Math.max(.1, 110 * (1 - Math.exp(-dy / 170))); tug(drag);
+}, { passive: false });
+const letGo = async e => {
+  if (py == null || !drag) return; py = null;
+  if (drag < 64 || e.type === 'touchcancel') return tug(0, 'back');
+  pulling = true; tug(64, 'busy'); try { navigator.vibrate?.(10); } catch {}
+  if (now() === 'home') return location.reload();
+  await Promise.all([refresh(), new Promise(k => setTimeout(k, 500))]);
+  pulling = false; tug(0, 'back');
+};
+$('app').addEventListener('touchend', letGo); $('app').addEventListener('touchcancel', letGo);
 
 /* ---- Swipe and keys ---- */
 let sx = null, sy = 0;
