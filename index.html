@@ -259,9 +259,9 @@ h1:focus,h2:focus{outline:none}
         <div id="who-box" style="display:grid;gap:7px"><label for="who">Your name or a code name</label>
         <div id="nick"><input id="who" maxlength="16" dir="auto" placeholder="Everyone can see it" spellcheck="false" enterkeyhint="go"><button type="button" id="dice">Suggest one</button></div></div>
         <button class="b p" id="enter" disabled>Start</button>
-        <p id="note" role="status">You have 3 attempts each week.</p>
+        <p id="note" role="status">You have 3 attempts each day.</p>
       </form>
-      <h2>This week's ranking</h2><p>Starts fresh every Sunday at midnight, Riyadh time.</p>
+      <h2>Today's ranking</h2><p>Starts fresh every day at midnight, Riyadh time.</p>
       <ol id="list"></ol><p id="empty" role="status"></p><button class="b s" id="retry" hidden>Try again</button>
     </section>
 
@@ -566,14 +566,14 @@ $('redo').onclick = () => start(shuffle(missed()).map(i => make(set[i].n, set[i]
 $('again').onclick = () => { if (retry) { chosen = chapters(); view('setup'); showSetup(); } else start(deal(chosen, count)); };
 $('out').onclick = home;
 
-/* ---- Competition. Weeks start on Sunday 00:00 in Riyadh ---- */
-const W0 = 248400000, WK = 604800000;
-const week = () => String(Math.floor((Date.now() - W0) / WK));
-const saved = () => { const r = load('run', null); if (!r) return null; if (Date.now() > W0 + (+r.w + 1) * WK + 7000000) { keep('run', null); return null; } return r; };
+/* ---- Competition. Days start at 00:00 in Riyadh ---- */
+const D0 = -10800000, DAY = 86400000;
+const today = () => String(Math.floor((Date.now() - D0) / DAY));
+const saved = () => { const r = load('run', null); if (!r) return null; if (Date.now() > D0 + (+r.w + 1) * DAY + 7000000) { keep('run', null); return null; } return r; };
 const store = () => { run.said = said; run.at = at; keep('run', run); };
 let api = null, uid = null, off = null, board = [], mine = null;
 const hush = () => { off?.(); off = null; };
-const connect = async () => { api ??= await import('./ranking.js'); uid ??= await api.open(); };
+const connect = async () => { api ??= await import('./ranking.js?v=2'); uid ??= await api.open(); };
 const closed = e => /operation-not-allowed|admin-restricted|configuration-not-found|permission-denied|not-found|failed-precondition|api-key/.test(e?.code || '');
 const trouble = e => { console.warn(e?.code || e); return closed(e) ? 'The ranking is not open yet. You can practice in the meantime.' : 'The ranking could not be reached. Check your connection, then try again.'; };
 
@@ -590,7 +590,7 @@ $('dice').onclick = () => {
 const left = () => 3 - (mine?.tries || 0);
 const note = (t, bad) => {
   $('note').className = bad ? 'bad' : '';
-  $('note').textContent = t || (saved() && !saved().done ? 'The clock keeps running while you are away.' : left() < 1 ? 'You have used all 3 attempts this week. New ones open on Sunday.' : left() === 3 ? 'You have 3 attempts each week. Mistakes are explained at the end.' : `You have ${left() === 1 ? '1 attempt' : left() + ' attempts'} left this week.`);
+  $('note').textContent = t || (saved() && !saved().done ? 'The clock keeps running while you are away.' : left() < 1 ? 'You have used all 3 attempts today. New ones open at midnight.' : left() === 3 ? 'You have 3 attempts each day. Mistakes are explained at the end.' : `You have ${left() === 1 ? '1 attempt' : left() + ' attempts'} left today.`);
 };
 $('who').oninput = () => note();
 const showJoin = () => {
@@ -612,27 +612,27 @@ const showBoard = async () => {
   if (!calm.matches && !first) for (const l of $('list').children) { const d = (old.get(l.dataset.id) ?? l.getBoundingClientRect().top + 30) - l.getBoundingClientRect().top; if (d) l.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
   if (first) enter([...$('list').children].slice(0, 12), 0, 16);
   first = false;
-  $('empty').textContent = board.length ? '' : 'No results yet this week. The first finished attempt takes first place.';
+  $('empty').textContent = board.length ? '' : 'No results yet today. The first finished attempt takes first place.';
   [0, 1, 2].forEach(i => {
     const r = board[i], s = r ? [...r.name] : [];
     nms[i].textContent = '\u2068' + (s.length > 10 ? s.slice(0, 9).join('').trim() + '…' : s.join('')) + '\u2069'; pts[i].textContent = r ? r.score + ' of 40' : '';
     nms[i].classList.toggle('on', !!r); pts[i].classList.toggle('on', !!r);
   });
   if (mine?.rank > 0 && board.length === 30 && !board.some(r => r.id === uid)) {
-    try { const [p] = await api.place(week(), mine.rank); if (now() === 'race' && !$('list').querySelector('.me')) $('list').append(row({ ...mine, id: uid }, p, true)); } catch {}
+    try { const [p] = await api.place(today(), mine.rank); if (now() === 'race' && !$('list').querySelector('.me')) $('list').append(row({ ...mine, id: uid }, p, true)); } catch {}
   }
 };
 const openRace = async () => {
-  run = null; view('race'); ground(MIX); form('podium'); solid(); $('where').textContent = 'Weekly competition';
+  run = null; view('race'); ground(MIX); form('podium'); solid(); $('where').textContent = 'Daily competition';
   $('who').value ||= load('nick', ''); board = []; first = true; mine = null; $('list').replaceChildren(); $('retry').hidden = true; $('empty').textContent = 'Loading the ranking…'; showJoin();
   $('race').querySelector('h1').focus({ preventScroll: true });
   try {
     await connect();
     const r = saved(); if (r?.done) { try { await api.finish(r.w, r.done.score, r.done.ms); } catch (e) { if (!closed(e) && e?.code !== 'gone') throw e; } keep('run', null); }
-    mine = await api.mine(week());
+    mine = await api.mine(today());
     if (now() !== 'race') return;
     showJoin(); hush();
-    off = api.watch(week(), l => { board = l.map(r => ({ ...r, name: r.name || 'Name removed' })); const m = l.find(x => x.id === uid); if (m) mine = m; showBoard(); }, fail);
+    off = api.watch(today(), l => { board = l.map(r => ({ ...r, name: r.name || 'Name removed' })); const m = l.find(x => x.id === uid); if (m) mine = m; showBoard(); }, fail);
   } catch (e) { fail(e); }
 };
 const fail = e => { if (now() !== 'race') return; hush(); $('empty').textContent = trouble(e); $('retry').hidden = false; };
@@ -648,7 +648,7 @@ $('join').onsubmit = async e => {
   if (rude(name)) { note('Choose a different name. The whole class can see it.', true); return $('who').focus(); }
   keep('nick', name); $('enter').disabled = true; $('enter').textContent = 'Starting…';
   try {
-    const w = week(); await api.begin(w, name);
+    const w = today(); await api.begin(w, name);
     const fresh = { w, name, t0: Date.now(), set: deal(N, 40), said: [], at: 0 }; keep('run', fresh); resume(fresh);
   } catch (x) { if (x?.code === 'used') { mine = { ...mine, tries: 3 }; showJoin(); } else { showJoin(); note(trouble(x), true); } }
 };
@@ -658,8 +658,8 @@ const submit = async () => {
     await connect();
     const early = r.done.ms - (Date.now() - r.t0); if (early > 0) await new Promise(k => setTimeout(k, early));
     const s = await api.finish(r.w, r.done.score, r.done.ms); keep('run', null);
-    let t = s.better ? 'Your score is saved.' : `Your best this week is still ${s.score} of 40.`;
-    try { const [p, all] = await api.place(r.w, s.rank); t += ` You are number ${p} of ${all} this week.`; } catch {}
+    let t = s.better ? 'Your score is saved.' : `Your best today is still ${s.score} of 40.`;
+    try { const [p, all] = await api.place(r.w, s.rank); t += ` You are number ${p} of ${all} today.`; } catch {}
     if (now() === 'end' && run === r) { $('stand').textContent = t; enter([$('stand')], 0, 10); }
   } catch (e) {
     const gone = closed(e) || e?.code === 'gone'; if (gone) keep('run', null);
