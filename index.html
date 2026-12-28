@@ -12,28 +12,30 @@
 @font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:PlexArabic;src:url(fonts/plex-arabic-500.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
 
-/* Registered so the whole ground can glide from one chapter colour to the next */
-@property --field{syntax:'<color>';inherits:true;initial-value:#0b6b60}
 
 :root{
   color-scheme:light dark;
   --field:#0b6b60;
-  --paper:light-dark(#ffffff,#141a24);
-  --ink:light-dark(#141b2d,#eef1f7);
-  --soft:light-dark(#5a6377,#a4aec2);
-  --rule:light-dark(#d9dee8,#323c50);
-  --good:light-dark(#0a7a55,#5fd3a5);
-  --good-bg:light-dark(#dcf3e9,#12382d);
-  --bad:light-dark(#b3322b,#ff978c);
-  --bad-bg:light-dark(#fce4e1,#43201f);
-  --btn-edge:light-dark(transparent,rgb(255 255 255/.2));
-  --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+  --paper:#ffffff;
+  --ink:#141b2d;
+  --soft:#5a6377;
+  --rule:#d9dee8;
+  --good:#0a7a55;
+  --good-bg:#dcf3e9;
+  --bad:#b3322b;
+  --bad-bg:#fce4e1;
+  --btn-edge:transparent;
+  --spring:cubic-bezier(.3,1.5,.5,1);
   --out:cubic-bezier(.2,.8,.2,1);
-  transition:--field .6s var(--out);
+  --pick:var(--field);
+  --me:#e1e3e6;
+  --sel:#e6e8ee;
 }
+@supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}}
+@media(prefers-color-scheme:dark){:root{--paper:#141a24;--ink:#eef1f7;--soft:#a4aec2;--rule:#323c50;--good:#5fd3a5;--good-bg:#12382d;--bad:#ff978c;--bad-bg:#43201f;--btn-edge:rgb(255 255 255/.2);--pick:#c3cbdd;--me:#2b3446;--sel:#262e3d}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--field);color:#fff;font:500 17px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--field);color:#fff;font:500 17px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;transition:background-color .6s var(--out)}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 h1,h2,p{margin:0}
 [hidden]{display:none!important}
@@ -42,10 +44,10 @@ h1:focus,h2:focus{outline:none}
 
 /* ---- frame: a coloured stage and a panel ---- */
 /* The panel waits outside the screen on the home view. Clipping it here stops browsers from widening the page to include it */
-#app{position:relative;overflow:hidden;overflow:clip;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);transition:grid-template-rows .5s}
-#stage{height:46dvh;position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:calc(env(safe-area-inset-top) + 58px) 20px 6px;transition:height .6s var(--out),padding .6s var(--out);touch-action:pan-y}
-[data-view=quiz] #stage,[data-view=setup] #stage,[data-view=olds] #stage{height:clamp(150px,25dvh,230px);padding-bottom:14px}
-[data-view=end] #stage,[data-view=race] #stage{height:34dvh;padding-bottom:16px}
+#app{position:relative;overflow:hidden;overflow:clip;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);transition:grid-template-rows .5s}
+#stage{height:46vh;height:46dvh;position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:calc(env(safe-area-inset-top) + 58px) 20px 6px;transition:height .6s var(--out),padding .6s var(--out);touch-action:pan-y}
+[data-view=quiz] #stage,[data-view=setup] #stage,[data-view=olds] #stage{height:clamp(150px,25vh,230px);height:clamp(150px,25dvh,230px);padding-bottom:14px}
+[data-view=end] #stage,[data-view=race] #stage{height:34vh;height:34dvh;padding-bottom:16px}
 #fig{width:100%;height:100%;overflow:visible}
 #fig .ln{fill:none;stroke:#fff;stroke-width:.55;stroke-linecap:round;opacity:.42;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .8s var(--out) .15s,opacity .4s}
 #fig g.off .ln{stroke-dashoffset:1;opacity:0;transition-duration:.25s;transition-delay:0s}
@@ -80,7 +82,7 @@ h1:focus,h2:focus{outline:none}
 #name h1{font-size:clamp(34px,10vw,46px);line-height:1.04;font-weight:760;font-stretch:112%;letter-spacing:-.015em;text-wrap:balance}
 #name p{margin-top:12px;opacity:.9}
 #go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 20px}
-.b{min-height:56px;border-radius:14px;padding:10px 18px;font-weight:680;transition:transform .18s var(--out),opacity .2s}
+.b{min-height:56px;border-radius:14px;padding:10px 18px;font-weight:680;transition:transform .18s var(--out),opacity .2s,background-color .6s var(--out)}
 .b:active{transform:scale(.965)}
 .b:disabled{opacity:.45;cursor:default;transform:none}
 .b small{display:block;font-size:14px;line-height:1.3;font-weight:500;opacity:.86;margin-top:1px}
@@ -130,12 +132,12 @@ h1:focus,h2:focus{outline:none}
 #fb.race #verdict,#fb.race #why{display:none}
 #back{min-width:96px}
 #back[hidden]+#next{grid-column:1/-1}
-.o.sel{--fill:color-mix(in srgb,var(--field) 13%,var(--paper))}
-.o.sel::after{border:2px solid light-dark(var(--field),#c3cbdd)}
+.o.sel{--fill:var(--sel)}
+.o.sel::after{border:2px solid var(--pick)}
 .o.sel::before{clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path .5s var(--out)}
-.o.sel svg{stroke:light-dark(var(--field),#c3cbdd)}
+.o.sel svg{stroke:var(--pick)}
 .o.sel .d{transform:scale(1)}
-.o .d{fill:light-dark(var(--field),#c3cbdd);stroke:none;transform:scale(0);transform-origin:12px 12px;transition:transform .3s var(--spring)}
+.o .d{fill:var(--pick);stroke:none;transform:scale(0);transform-origin:12px 12px;transition:transform .3s var(--spring)}
 
 /* ---- pull to refresh ---- */
 #pull{--d:0px;--k:0;position:fixed;z-index:9;top:calc(env(safe-area-inset-top) - 46px);left:50%;width:42px;height:42px;margin-left:-21px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgb(0 0 0/.3);transform:translateY(var(--d));pointer-events:none;visibility:hidden}
@@ -163,7 +165,7 @@ h1:focus,h2:focus{outline:none}
 #many{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:16px 0 12px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--rule)}
 #many button{position:relative;min-height:48px;font-weight:650;transition:color .25s;font-variant-numeric:tabular-nums}
 #many [aria-checked=true]{color:#fff}
-#many i{position:absolute;left:0;top:0;height:100%;border-radius:14px;background:var(--field);transition:transform .45s var(--out),width .3s var(--out)}
+#many i{position:absolute;left:0;top:0;height:100%;border-radius:14px;background:var(--field);transition:transform .45s var(--out),width .3s var(--out),background-color .6s var(--out)}
 #begin{width:100%}
 
 /* ---- past exams ---- */
@@ -176,7 +178,7 @@ h1:focus,h2:focus{outline:none}
 #papers{display:grid;gap:10px;margin:16px 0 26px}
 #oldchs .c{opacity:1}
 #oldchs .c em{font-style:normal;font-weight:680;text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
-#oldchs .c:active{background:color-mix(in srgb,var(--c) 14%,var(--paper))}
+#oldchs .c:active{background:var(--sel)}
 #src{margin:8px 0 0;color:var(--soft);font-size:16px}
 #q.long{font-size:18px;line-height:1.45;font-weight:620}
 
@@ -185,7 +187,7 @@ h1:focus,h2:focus{outline:none}
 #join{margin:16px 0 26px;display:grid;gap:10px}
 #join label{font-weight:650}
 #nick{display:grid;grid-template-columns:minmax(0,1fr) auto;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--rule)}
-#nick:focus-within{box-shadow:inset 0 0 0 2.5px light-dark(var(--field),#c3cbdd)}
+#nick:focus-within{box-shadow:inset 0 0 0 2.5px var(--pick)}
 #who{font:600 17px/1.4 Archivo,PlexArabic,system-ui,sans-serif;color:inherit;background:none;border:0;outline:0;min-height:54px;padding:0 0 0 15px}
 #who::placeholder{color:var(--soft);font-weight:500;opacity:1}
 #dice{padding:0 15px;min-height:54px;font-weight:620;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
@@ -200,7 +202,7 @@ h1:focus,h2:focus{outline:none}
 #list .w bdi{unicode-bidi:isolate}
 #list .p{font-weight:720}
 #list .t{color:var(--soft);text-align:right;font-size:16px}
-#list .me{background:light-dark(color-mix(in srgb,var(--field) 15%,var(--paper)),#2b3446);border-radius:12px;border-color:transparent;margin-inline:-10px;padding-inline:10px}
+#list .me{background:var(--me);border-radius:12px;border-color:transparent;margin-inline:-10px;padding-inline:10px}
 #list .gap{border-top:1px dashed var(--soft);margin-top:8px}
 #empty{margin-top:12px;color:var(--soft)}
 #retry{margin-top:12px}
@@ -229,9 +231,9 @@ h1:focus,h2:focus{outline:none}
 .m .g{color:var(--good);font-weight:660}.m .r{color:var(--bad)}
 
 /* ---- wide screens: stage left, panel right ---- */
-@media(min-width:900px){
+@media(min-width:900px),(min-width:560px) and (max-height:520px){
   #app{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}
-  #stage,#app[data-view] #stage{height:100dvh;padding:80px 5vw 6vh}
+  #stage,#app[data-view] #stage{height:100vh;height:100dvh;padding:80px 5vw 6vh}
   #fig{max-height:560px}
   #top{padding:0 5vw}
   #panel::before{border-radius:0;transform:translateX(102%)}
@@ -252,16 +254,38 @@ h1:focus,h2:focus{outline:none}
   #by{max-width:600px}
   #fig text{font-size:5.4px}#fig .pts,#fig .row{font-size:4.6px}
 }
-@media(max-height:680px) and (max-width:899px){#stage{height:38dvh}[data-view=quiz] #stage,[data-view=setup] #stage,[data-view=olds] #stage{height:128px}.o{min-height:50px;padding-block:8px}.c{min-height:45px}#goolds small{display:none}#goolds{min-height:48px}#go{margin:12px 0 14px}#name{padding-top:8px}}
+@media(min-width:560px) and (max-height:520px){
+  #app{grid-template-columns:minmax(0,34fr) minmax(0,66fr)}
+  #stage,#app[data-view] #stage{padding:56px 16px 14px calc(env(safe-area-inset-left) + 16px)}
+  #top{padding:0 12px 0 calc(env(safe-area-inset-left) + 16px);height:52px;font-size:15px}
+  .view{padding-inline:24px calc(env(safe-area-inset-right) + 24px)}
+  #fb{padding:11px calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 11px) 24px}
+  #fb.race{padding-top:0}
+  #fb .ar{margin-top:2px;line-height:1.6}#nav{margin-top:9px}
+  #home{justify-content:safe center;padding-block:10px}
+  #name{min-height:0}#name h1{font-size:30px}#name p{margin-top:6px}
+  #go{margin:12px 0 10px;max-width:none}#chap{max-width:none}
+  #goolds small{display:none}#goolds,#nav .b{min-height:46px}
+  #quiz,#setup,#race,#olds,#end{padding-top:14px}
+  #q{font-size:20px}#opts{margin-top:12px;gap:7px}.o{min-height:46px;padding-block:7px}
+  #setup h1,#race h1,#olds h1{font-size:26px}
+}
+@media(max-width:345px){
+  #chap{grid-template-columns:minmax(0,1fr)}#chap>span{display:none}
+  #name h1{font-size:clamp(27px,9.6vw,33px)}
+  .b{padding-inline:12px}#go small{font-size:13px}
+}
+@media(max-width:559px) and (max-height:600px){#app[data-view=home] #stage{height:30vh;height:30dvh}}
+@media(max-height:680px) and (max-width:559px),(min-height:521px) and (max-height:680px) and (max-width:899px){#stage{height:38vh;height:38dvh}[data-view=quiz] #stage,[data-view=setup] #stage,[data-view=olds] #stage{height:128px}.o{min-height:50px;padding-block:8px}.c{min-height:45px}#goolds small{display:none}#goolds{min-height:48px}#go{margin:12px 0 14px}#name{padding-top:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app" data-view="home">
-  <div id="stage">
+  <header id="stage">
     <div id="top"><strong id="where">Management self-test</strong><button id="quit" hidden>End quiz</button></div>
     <svg id="fig" viewBox="0 0 120 90" aria-hidden="true"></svg>
-  </div>
+  </header>
   <div id="pull" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path class="tip" d="M19.8 3.2v4.4h-4.4"/></svg></div>
   <main id="panel">
     <section id="home" class="view">
@@ -298,7 +322,7 @@ h1:focus,h2:focus{outline:none}
       <ol id="list"></ol><p id="empty" role="status"></p><button class="b s" id="retry" hidden>Try again</button>
     </section>
 
-    <section id="quiz" class="view" hidden><h2 id="q" tabindex="-1"></h2><p id="src" hidden></p><div id="opts"></div></section>
+    <section id="quiz" class="view" hidden><h1 id="q" tabindex="-1"></h1><p id="src" hidden></p><div id="opts"></div></section>
 
     <section id="end" class="view" hidden>
       <h1 id="score" tabindex="-1"></h1><p id="say"></p><p id="stand" role="status"></p>
@@ -440,7 +464,7 @@ const view = v => {
   $('quit').hidden = v === 'home' || v === 'end';
   $('quit').textContent = v !== 'quiz' ? 'Close' : run ? 'Leave' : 'End quiz';
   $('foot').classList.toggle('open', false);
-  clearInterval(tick); if (v !== 'race') hush();
+  clearInterval(tick); if (v !== 'race') hush(); if (v !== 'quiz') hold(null);
   $(v).scrollTop = 0;
   if (was === 'home' && v !== 'home' && !history.state?.inside) history.pushState({ inside: 1 }, '');
 };
@@ -504,6 +528,8 @@ $('many').onclick = e => { const b = e.target.closest('button'); if (b) { count 
 $('begin').onclick = () => start(deal(chosen, count));
 
 /* ---- Quiz ---- */
+// Phones drop background tabs. The open question is kept for this tab only, so coming back does not lose the quiz
+const hold = d => { try { d === null ? sessionStorage.removeItem('open') : sessionStorage.setItem('open', JSON.stringify(run ? { live: run.exam || 'race', ch } : { set, said, at, retry, chosen, count, ch })); } catch {} };
 const start = (list, again = false) => { run = null; set = list; at = 0; said = []; retry = again; streak = 0; busy = false; view('quiz'); arrange(); ask(); };
 const label = () => { $('where').textContent = `Question ${at + 1} of ${set.length}` + (run ? `, ${clock(Date.now() - run.t0)}` : ''); };
 const ask = (dir = 1) => {
@@ -522,7 +548,7 @@ const ask = (dir = 1) => {
     mark(); $('next').textContent = at + 1 < set.length ? 'Next question' : 'Finish';
   } else $('back').hidden = true;
   paint(); enter([$('q'), $('src'), ...$('opts').children], 34 * dir);
-  $('q').focus({ preventScroll: true });
+  $('q').focus({ preventScroll: true }); hold();
 };
 const spot = (b, e) => { const r = b.getBoundingClientRect(); if (e?.clientX) { b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); } };
 // Competition: an answer is only marked, and can be changed until the end
@@ -537,7 +563,7 @@ const answer = (b, e) => {
   for (const o of $('opts').children) { o.disabled = true; if (o.dataset.t === x.c) { o.classList.add('ok'); o.setAttribute('aria-label', o.dataset.t + ', correct answer'); } }
   if (!ok) { b.classList.add('no'); if (!calm.matches) b.animate([0, -7, 6, -4, 2, 0].map(v => ({ transform: `translateX(${v}px)` })), { duration: 380 }); }
   try { navigator.vibrate?.(ok ? 12 : [18, 50, 18]); } catch {}
-  paint();
+  paint(); hold();
   $('fb').className = ok ? '' : 'no';
   $('verdict').textContent = ok ? (streak > 2 ? `Correct, ${streak} in a row` : 'Correct') : 'Not quite';
   $('why').hidden = ok; $('why').textContent = ok ? '' : x.e;
@@ -771,9 +797,19 @@ addEventListener('keydown', e => {
 
 const read = () => { const m = /^#ch(7|8|9|10|11)$/.exec(location.hash); return m ? +m[1] : 0; };
 addEventListener('hashchange', () => { const n = read(); if (n && n !== ch) { ch = n; toHome(); } });
-if (history.state?.inside) history.replaceState(null, '');
-ch = read() || 7; pick(ch); if (!read()) $('where').textContent = 'Management self-test';
+let back = null; try { back = JSON.parse(sessionStorage.getItem('open')); } catch {}
+if (back && read() && read() !== back.ch) back = null;
+if (!back && history.state?.inside) history.replaceState(null, '');
+ch = back?.ch || read() || 7; pick(ch); if (!read()) $('where').textContent = 'Management self-test';
 { const r = saved(); if (r && !r.done) $('racehint').textContent = `Continue at question ${r.at + 1}`; }
+if (back?.live) { const x = back.live, r = x === 'race' ? saved() : load('exam-' + x, null); if (r && !r.done) resume(x === 'race' ? r : { ...r, t0: Date.now() - r.used }); else hold(null); }
+else if (back?.set?.length) {
+  ({ set, said, at, retry, chosen, count } = back); run = null;
+  if (said[at] != null && at + 1 < set.length) at++;
+  view('quiz'); arrange(); said[at] == null ? ask() : finish();
+}
+// The ranking code is large, so it is fetched quietly once the page has settled
+if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(() => { const l = el('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = 'ranking.js?v=3'; document.head.append(l); }, 2500));
 }
 </script>
 </body>
