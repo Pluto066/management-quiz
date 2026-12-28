@@ -44,7 +44,7 @@ h1:focus,h2:focus{outline:none}
 /* The panel waits outside the screen on the home view. Clipping it here stops browsers from widening the page to include it */
 #app{position:relative;overflow:hidden;overflow:clip;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);transition:grid-template-rows .5s}
 #stage{height:46dvh;position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:calc(env(safe-area-inset-top) + 58px) 20px 6px;transition:height .6s var(--out),padding .6s var(--out);touch-action:pan-y}
-[data-view=quiz] #stage,[data-view=setup] #stage{height:clamp(150px,25dvh,230px);padding-bottom:14px}
+[data-view=quiz] #stage,[data-view=setup] #stage,[data-view=olds] #stage{height:clamp(150px,25dvh,230px);padding-bottom:14px}
 [data-view=end] #stage,[data-view=race] #stage{height:34dvh;padding-bottom:16px}
 #fig{width:100%;height:100%;overflow:visible}
 #fig .ln{fill:none;stroke:#fff;stroke-width:.55;stroke-linecap:round;opacity:.42;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .8s var(--out) .15s,opacity .4s}
@@ -166,6 +166,20 @@ h1:focus,h2:focus{outline:none}
 #many i{position:absolute;left:0;top:0;height:100%;border-radius:14px;background:var(--field);transition:transform .45s var(--out),width .3s var(--out)}
 #begin{width:100%}
 
+/* ---- past exams ---- */
+#goolds{grid-column:1/-1}
+#olds{color:var(--ink);padding-top:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}
+#olds h1{font-size:28px;line-height:1.15;font-weight:760;font-stretch:112%;letter-spacing:-.015em}
+#olds h2{font-size:22px;line-height:1.2;font-weight:720}
+#olds h1+p{margin-top:6px;color:var(--soft)}
+#olds h2+p{color:var(--soft);font-size:16px;margin:3px 0 6px}
+#papers{display:grid;gap:10px;margin:16px 0 26px}
+#oldchs .c{opacity:1}
+#oldchs .c em{font-style:normal;font-weight:680;text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
+#oldchs .c:active{background:color-mix(in srgb,var(--c) 14%,var(--paper))}
+#src{margin:8px 0 0;color:var(--soft);font-size:16px}
+#q.long{font-size:18px;line-height:1.45;font-weight:620}
+
 /* ---- competition ---- */
 #race>p{margin-top:6px;color:var(--soft)}
 #join{margin:16px 0 26px;display:grid;gap:10px}
@@ -232,13 +246,13 @@ h1:focus,h2:focus{outline:none}
   #opts{max-width:600px}
   #fb{padding-inline:5vw;padding-bottom:28px}
   #nav,#fb.race #nav{max-width:600px}
-  #setup>*,#race>*{max-width:600px}
-  #setup{padding-top:12vh}#race{padding-top:9vh}
-  #setup h1,#race h1{font-size:38px}
+  #setup>*,#race>*,#olds>*{max-width:600px}
+  #setup{padding-top:12vh}#race,#olds{padding-top:9vh}
+  #setup h1,#race h1,#olds h1{font-size:38px}
   #by{max-width:600px}
   #fig text{font-size:5.4px}#fig .pts,#fig .row{font-size:4.6px}
 }
-@media(max-height:680px) and (max-width:899px){#stage{height:38dvh}[data-view=quiz] #stage,[data-view=setup] #stage{height:128px}.o{min-height:50px;padding-block:8px}.c{min-height:45px}}
+@media(max-height:680px) and (max-width:899px){#stage{height:38dvh}[data-view=quiz] #stage,[data-view=setup] #stage,[data-view=olds] #stage{height:128px}.o{min-height:50px;padding-block:8px}.c{min-height:45px}#goolds small{display:none}#goolds{min-height:48px}#go{margin:12px 0 14px}#name{padding-top:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -252,7 +266,7 @@ h1:focus,h2:focus{outline:none}
   <main id="panel">
     <section id="home" class="view">
       <div id="name"><h1 id="title" tabindex="-1">Managing in a global environment</h1><p id="best">40 questions from the lecture slides</p></div>
-      <div id="go"><button class="b w" id="gotrain">Practice<small>At your own pace</small></button><button class="b l" id="gorace">Compete<small id="racehint">40 questions, ranked</small></button></div>
+      <div id="go"><button class="b w" id="gotrain">Practice<small>At your own pace</small></button><button class="b l" id="gorace">Compete<small id="racehint">40 questions, ranked</small></button><button class="b l" id="goolds">Past exams<small>Questions from earlier finals</small></button></div>
       <div id="chap"><span aria-hidden="true">Chapter</span><div id="tabs" role="tablist" aria-label="Chapters"><span id="mark"></span></div></div>
     </section>
 
@@ -261,6 +275,14 @@ h1:focus,h2:focus{outline:none}
       <div id="chs" role="group" aria-label="Chapters"></div>
       <div id="many" role="radiogroup" aria-label="Number of questions"><i></i></div>
       <button class="b p" id="begin">Start</button>
+    </section>
+
+    <section id="olds" class="view" hidden>
+      <h1 tabindex="-1">Past exams</h1>
+      <p>Questions from earlier finals. The answers were checked, and the wrong ones going around were corrected.</p>
+      <div id="papers"></div>
+      <h2>Practice by chapter</h2><p>Each mistake is explained right away.</p>
+      <div id="oldchs"></div>
     </section>
 
     <section id="race" class="view" hidden>
@@ -276,7 +298,7 @@ h1:focus,h2:focus{outline:none}
       <ol id="list"></ol><p id="empty" role="status"></p><button class="b s" id="retry" hidden>Try again</button>
     </section>
 
-    <section id="quiz" class="view" hidden><h2 id="q" tabindex="-1"></h2><div id="opts"></div></section>
+    <section id="quiz" class="view" hidden><h2 id="q" tabindex="-1"></h2><p id="src" hidden></p><div id="opts"></div></section>
 
     <section id="end" class="view" hidden>
       <h1 id="score" tabindex="-1"></h1><p id="say"></p><p id="stand" role="status"></p>
@@ -289,6 +311,7 @@ h1:focus,h2:focus{outline:none}
 </div>
 <noscript>This quiz needs JavaScript turned on.</noscript>
 <script src="questions.js"></script>
+<script src="olds.js"></script>
 <script>
 {
 const CH = {
@@ -376,14 +399,16 @@ const solid = () => dots.forEach((d, i) => d.setAttribute('class', 'dot' + (i >=
 const wave = () => { if (!calm.matches) dots.forEach((d, i) => d.firstChild.animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 0' }], { duration: 620, delay: 420 + i % 20 * 38, easing: 'ease-in-out', iterations: 2 })); };
 const ground = c => { document.documentElement.style.setProperty('--field', c); document.querySelector('meta[name=theme-color]').content = c; };
 
-/* ---- State. A set is a list of {n: chapter, id, o: options in order} ---- */
+/* ---- State. A set is a list of {n: chapter, id, o: options in order}, with k: paper for a past exam question ---- */
 let ch = 7, set = [], at = 0, said = [], run = null, retry = false, busy = false, streak = 0, tick = 0;
 const now = () => $('app').dataset.view;
-const item = i => Q[set[i].n][set[i].id];
+const item = i => (set[i].k ? OLD[set[i].k] : Q[set[i].n])[set[i].id];
 const right = i => said[i] === item(i).c;
 const chapters = () => N.filter(n => set.some(x => x.n === n));
 const make = (n, id) => { const x = Q[n][id]; return { n, id, o: x.w.length === 1 ? ['True', 'False'] : shuffle([x.c, ...x.w]) }; };
-const seenKey = x => x.n + '-' + x.id;
+const old = (k, id) => ({ k, id, n: OLD[k][id].n, o: OLD[k][id].o }); // past questions keep their printed order
+const PAPER = { a: '2024 final', b: 'Older final', c: 'Extra question' };
+const seenKey = x => (x.k || x.n) + '-' + x.id;
 // Draws k questions from a chapter, the ones this person has met least first
 const draw = (n, k) => { const s = load('seen', {}); return shuffle(Q[n].map((_, id) => ({ n, id }))).sort((a, b) => (s[seenKey(a)] || 0) - (s[seenKey(b)] || 0)).slice(0, k); };
 const deal = (list, total) => { // an even share for each chapter
@@ -394,7 +419,7 @@ const deal = (list, total) => { // an even share for each chapter
 let seats = [];
 const arrange = () => {
   const small = chapters().length === 1 && set.length <= 20 && !run, D = small ? 20 : 40;
-  if (run) { const c = {}; seats = set.map(x => N.indexOf(x.n) * 8 + (c[x.n] = (c[x.n] ?? -1) + 1)); }
+  if (run && !run.exam) { const c = {}; seats = set.map(x => N.indexOf(x.n) * 8 + (c[x.n] = (c[x.n] ?? -1) + 1)); }
   else seats = set.map((_, i) => Math.floor(i * D / Math.max(set.length, small ? 1 : 10)));
   form(small ? set[0].n : 'sheet');
 };
@@ -411,7 +436,7 @@ const paint = open => {
 const view = v => {
   const was = now();
   $('app').dataset.view = v;
-  for (const k of ['home', 'setup', 'race', 'quiz', 'end']) $(k).hidden = k !== v;
+  for (const k of ['home', 'setup', 'olds', 'race', 'quiz', 'end']) $(k).hidden = k !== v;
   $('quit').hidden = v === 'home' || v === 'end';
   $('quit').textContent = v !== 'quiz' ? 'Close' : run ? 'Leave' : 'End quiz';
   $('foot').classList.toggle('open', false);
@@ -484,7 +509,8 @@ const label = () => { $('where').textContent = `Question ${at + 1} of ${set.leng
 const ask = (dir = 1) => {
   const n = set[at].n;
   ground(run || chapters().length > 1 && !CH[n] ? MIX : CH[n][1]); label();
-  $('q').textContent = item(at).q;
+  const x = item(at), k = set[at].k; $('q').textContent = x.q; $('q').className = x.q.length > 200 ? 'long' : '';
+  $('src').hidden = !k || !!run; $('src').textContent = k ? PAPER[k] + (x.no ? `, question ${x.no}` : '') + (x.x ? '. Not covered in the lecture slides.' : '') : '';
   $('opts').replaceChildren(...set[at].o.map(t => {
     const b = el('button', 'o');
     b.innerHTML = '<span class="t"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="d" cx="12" cy="12" r="5.5"/><path class="y" pathLength="1" d="M7.5 12.5l3 3 6-6.5"/><path class="n" pathLength="1" d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>';
@@ -495,7 +521,7 @@ const ask = (dir = 1) => {
     $('fb').className = 'race'; $('back').hidden = !at; $('foot').classList.add('open');
     mark(); $('next').textContent = at + 1 < set.length ? 'Next question' : 'Finish';
   } else $('back').hidden = true;
-  paint(); enter([$('q'), ...$('opts').children], 34 * dir);
+  paint(); enter([$('q'), $('src'), ...$('opts').children], 34 * dir);
   $('q').focus({ preventScroll: true });
 };
 const spot = (b, e) => { const r = b.getBoundingClientRect(); if (e?.clientX) { b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); } };
@@ -524,9 +550,9 @@ $('opts').onclick = e => { const b = e.target.closest('.o'); if (b) answer(b, e)
 const step = async d => {
   if (busy || d > 0 && said[at] == null || at + d < 0) return;
   busy = true; if (!run) $('foot').classList.remove('open');
-  if (!calm.matches) for (const x of [$('q'), $('opts')]) x.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-34 * d}px)` }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+  if (!calm.matches) for (const x of [$('q'), $('src'), $('opts')]) x.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-34 * d}px)` }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
   await wait(170);
-  for (const x of [$('q'), $('opts')]) x.getAnimations().forEach(a => a.cancel());
+  for (const x of [$('q'), $('src'), $('opts')]) x.getAnimations().forEach(a => a.cancel());
   busy = false;
   if (now() !== 'quiz') return;
   if (at + d < set.length) { at += d; if (run) store(); ask(d); } else finish();
@@ -539,14 +565,15 @@ $('quit').onclick = () => now() === 'quiz' && !run && said.length ? finish() : h
 const missed = () => set.map((_, i) => i).filter(i => said[i] != null && !right(i));
 const finish = () => {
   const n = said.length, bad = missed(), ok = n - bad.length, pct = Math.round(ok / n * 100), list = chapters();
-  if (run) { run.done = { score: ok, ms: Math.min(9999999, Math.max(40000, Date.now() - run.t0)) }; store(); }
-  else if (!retry && n === set.length && n >= 10 && list.length === 1 && pct > best(list[0])) keep('best-ch' + list[0], pct);
+  if (run?.exam) keep('exam-' + run.exam, null);
+  else if (run) { run.done = { score: ok, ms: Math.min(9999999, Math.max(40000, Date.now() - run.t0)) }; store(); }
+  else if (!retry && !set[0].k && n === set.length && n >= 10 && list.length === 1 && pct > best(list[0])) keep('best-ch' + list[0], pct);
   view('end'); paint(); ground(run || list.length > 1 ? MIX : CH[list[0]][1]);
-  if (run) rows.forEach(t => t.classList.add('on'));
-  $('where').textContent = run ? 'Competition result' : list.length > 1 ? 'Practice result' : `Management, chapter ${list[0]}`;
-  $('say').textContent = (run ? `Finished in ${clock(run.done.ms)}. ` : '') + (!bad.length ? 'You got every question right.' : pct >= 80 ? 'Strong result. Go over the few you missed.' : pct >= 60 ? 'Good base. Review the mistakes below, then try them again.' : 'Reread the chapter summaries, then try again.');
-  $('stand').textContent = ''; $('save').hidden = true; $('torank').hidden = !run; $('again').hidden = !!run;
-  $('redo').hidden = !bad.length; $('redo').className = 'b ' + (run ? 's' : 'p');
+  if (run && !run.exam) rows.forEach(t => t.classList.add('on'));
+  $('where').textContent = run?.exam ? `${PAPER[run.exam]} result` : run ? 'Competition result' : list.length > 1 ? 'Practice result' : `Management, chapter ${list[0]}`;
+  $('say').textContent = (run ? `Finished in ${clock(run.exam ? Date.now() - run.t0 : run.done.ms)}. ` : '') + (!bad.length ? 'You got every question right.' : pct >= 80 ? 'Strong result. Go over the few you missed.' : pct >= 60 ? 'Good base. Review the mistakes below, then try them again.' : 'Reread the chapter summaries, then try again.');
+  $('stand').textContent = ''; $('save').hidden = true; $('torank').hidden = !run || !!run.exam; $('again').hidden = !!run && !run.exam; $('again').textContent = set[0].k ? 'Past exams' : 'New quiz';
+  $('redo').hidden = !bad.length; $('redo').className = 'b ' + (run && !run.exam ? 's' : 'p');
   $('redo').textContent = `${run ? 'Practice' : 'Retry'} ${bad.length === 1 ? '1 mistake' : bad.length + ' mistakes'}`;
   $('by').replaceChildren(); $('by').hidden = list.length < 2;
   if (list.length > 1) for (const c of list) {
@@ -571,17 +598,17 @@ const finish = () => {
   $('score').textContent = `0 of ${n} correct`; requestAnimationFrame(run1);
   if (!bad.length) wave();
   $('score').focus({ preventScroll: true });
-  if (run) submit();
+  if (run && !run.exam) submit();
 };
-$('redo').onclick = () => start(shuffle(missed()).map(i => make(set[i].n, set[i].id)), true);
-$('again').onclick = () => { if (retry) { chosen = chapters(); view('setup'); showSetup(); } else start(deal(chosen, count)); };
+$('redo').onclick = () => start(shuffle(missed()).map(i => set[i].k ? set[i] : make(set[i].n, set[i].id)), true);
+$('again').onclick = () => { if (set[0].k) openOlds(); else if (retry) { chosen = chapters(); view('setup'); showSetup(); } else start(deal(chosen, count)); };
 $('out').onclick = home;
 
 /* ---- Competition. Days start at 00:00 in Riyadh ---- */
 const D0 = -10800000, DAY = 86400000;
 const today = () => String(Math.floor((Date.now() - D0) / DAY));
 const saved = () => { const r = load('run', null); if (!r) return null; if (Date.now() > D0 + (+r.w + 1) * DAY + 7000000) { keep('run', null); return null; } return r; };
-const store = () => { run.said = said; run.at = at; keep('run', run); };
+const store = () => { run.said = said; run.at = at; if (run.exam) run.used = Date.now() - run.t0; keep(run.exam ? 'exam-' + run.exam : 'run', run); };
 let api = null, uid = null, off = null, board = [], mine = null;
 const hush = () => { off?.(); off = null; };
 const connect = async () => { api ??= await import('./ranking.js?v=3'); uid ??= await api.open(); };
@@ -657,6 +684,26 @@ const fail = e => { if (now() !== 'race') return; hush(); $('empty').textContent
 $('gorace').onclick = openRace; $('retry').onclick = openRace;
 $('torank').onclick = openRace;
 const resume = r => { run = r; set = r.set; said = r.said; at = r.at; busy = false; view('quiz'); arrange(); ask(); tick = setInterval(label, 1000); };
+
+/* ---- Past exams: a whole paper with the answers at the end, or one chapter with feedback. Never part of the competition ---- */
+const past = n => ['a', 'b', 'c'].flatMap(k => OLD[k].map((x, id) => old(k, id))).filter(x => !n || x.n === n);
+$('oldchs').innerHTML = [...N, 0].map(n => `<button class="c" data-n="${n}" style="--c:${n ? CH[n][1] : MIX}"><b>${n || ''}</b><span>${n ? CH[n][0] : 'All chapters, mixed'}</span><em>${past(n).length}</em></button>`).join('');
+const openOlds = () => {
+  run = null; view('olds'); ground(MIX); form('sheet'); solid(); $('where').textContent = 'Past exams';
+  $('papers').replaceChildren(...['a', 'b'].map(k => {
+    const r = load('exam-' + k, null), b = el('button', 'b ' + (k === 'a' ? 'p' : 's'), PAPER[k]), n = OLD[k].length; b.dataset.k = k;
+    b.append(el('small', '', r ? `Continue at question ${r.at + 1} of ${n}` : k === 'a' ? `${n} questions, answers at the end` : `${n} questions, 8 are missing from the paper`)); return b;
+  }));
+  $('olds').querySelector('h1').focus({ preventScroll: true });
+};
+$('goolds').onclick = openOlds;
+$('papers').onclick = e => {
+  const k = e.target.closest('button')?.dataset.k; if (!k) return;
+  const r = load('exam-' + k, null) || { exam: k, used: 0, set: OLD[k].map((x, id) => old(k, id)), said: [], at: 0 };
+  resume({ ...r, t0: Date.now() - r.used });
+};
+$('oldchs').onclick = e => { const b = e.target.closest('button'); if (b) start(shuffle(past(+b.dataset.n))); };
+
 $('join').onsubmit = async e => {
   e.preventDefault();
   const r = saved(); if (r && !r.done) return resume(r);
