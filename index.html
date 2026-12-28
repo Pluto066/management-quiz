@@ -788,7 +788,7 @@ $('app').addEventListener('touchend', letGo); $('app').addEventListener('touchca
 
 /* ---- How many people are here now. Each device marks a random id with the time, nothing else, and stays silent if that fails ---- */
 let here = 0, beating = true;
-const HERE_MIN = 6;
+const HERE_MIN = 3;
 function showHere() { const on = here >= HERE_MIN && now() === 'home'; $('here').hidden = !on; if (on) $('here').textContent = `${here} online`; }
 const beat = async () => {
   if (!beating || document.hidden) return;
